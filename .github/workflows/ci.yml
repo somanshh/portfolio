@@ -1,0 +1,50 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Types (astro check + tsc)
+        run: npm run check
+      - name: Unit tests
+        run: npm test
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Build (+ résumé PDF + CSP hashes)
+        run: npm run build:full
+      - name: End-to-end tests (axe, links, theme, reduced motion)
+        run: npm run e2e
+      - name: Lighthouse CI (mobile)
+        run: npx lhci autorun
+      - name: Link check
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --root-dir ${{ github.workspace }}/dist --fallback-extensions html
+            --exclude 'linkedin\.com' --exclude 'instagram\.com' --exclude 'localhost' --exclude 'somansh\.pages\.dev'
+            --accept 200,206,429
+            'dist/**/*.html'
+          fail: true
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            playwright-report
+            test-results
+            .lighthouseci
+          include-hidden-files: true
+          retention-days: 14

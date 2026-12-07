@@ -1,0 +1,56 @@
+---
+import "~/styles/global.css";
+import { SITE, visibleProfiles } from "~/config/site";
+import { THEME_HEAD_SCRIPT } from "~/lib/theme";
+interface Props { title?: string; description?: string; noindex?: boolean; path?: string; bare?: boolean }
+const { title = SITE.title, description = SITE.description, noindex = false, path = Astro.url.pathname, bare = false } = Astro.props;
+const canonical = new URL(path.replace(/\/index$/, "/"), SITE.url).href;
+const og = new URL("/og.png", SITE.url).href;
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Somansh",
+  url: SITE.url,
+  image: new URL("/images/somansh-384.jpg", SITE.url).href,
+  jobTitle: "Software Engineer",
+  worksFor: { "@type": "Organization", name: "SolarWinds" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Chitkara University" },
+  knowsAbout: ["AI agents", "LLM tool integration", "Backend systems", "Automation", "Full-stack web", "Systems programming", "Teaching programming"],
+  email: `mailto:${SITE.email}`,
+  sameAs: [...visibleProfiles().map((p) => p.url), SITE.platform.url],
+};
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={THEME_HEAD_SCRIPT} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#f4f3ef" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Somansh, written in a field of 0s and 1s" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    {bare ? <slot /> : <><a href="#main" class="skip">Skip to content</a><slot /></>}
+  </body>
+</html>

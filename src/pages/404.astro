@@ -1,0 +1,19 @@
+---
+import Base from "~/layouts/Base.astro";
+import Header from "~/components/Header.astro";
+import Footer from "~/components/Footer.astro";
+---
+<Base title="Page not found · Somansh" description="This page doesn't exist." noindex>
+  <Header />
+  <main id="main" class="container nf">
+    <p class="eyebrow mono">404</p>
+    <h1>Nothing here.</h1>
+    <p class="muted">The page you asked for doesn't exist. Everything is on one page.</p>
+    <p><a class="btn btn-primary" href="/">Go to the home page</a></p>
+  </main>
+  <Footer />
+</Base>
+<style>
+  .nf { padding-top: 96px; padding-bottom: 120px; display: grid; gap: 16px; justify-items: start; }
+  .nf h1 { font-size: clamp(2.5rem, 2rem + 3vw, 4rem); letter-spacing: -0.04em; }
+</style>

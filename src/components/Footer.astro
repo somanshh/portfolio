@@ -1,0 +1,23 @@
+---
+import { SITE, visibleProfiles } from "~/config/site";
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container foot">
+    <p class="muted">© {year} Somansh</p>
+    <ul class="links" aria-label="Profiles">
+      {visibleProfiles().map((p) => <li><a class="link" href={p.url} target="_blank" rel="noopener me">{p.label}</a></li>)}
+      <li><a class="link" href={`mailto:${SITE.email}`}>Email</a></li>
+      <li><a class="link" href={SITE.resumePdf} download="Somansh-resume.pdf">Résumé</a></li>
+    </ul>
+    <p>Also: <a class="link also" href={SITE.platform.url} target="_blank" rel="noopener" data-platform-link="footer">{SITE.platform.name}<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
+  </div>
+</footer>
+<style>
+  .site-footer { border-top: 1px solid var(--border); padding: 32px 0 40px; font-size: 15px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; }
+  .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .links a, .also { display: inline-block; padding: 10px 0; }
+  .also { color: var(--saffron-text); font-weight: 600; text-decoration-color: currentColor; }
+  .also:hover { color: var(--saffron-text); }
+</style>

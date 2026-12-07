@@ -1,0 +1,22 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+import PlatformPill from "./PlatformPill.astro";
+---
+<header class="site-header">
+  <div class="container bar">
+    <a href="/" class="wordmark" aria-label="Somansh, home">somansh<span aria-hidden="true">_</span></a>
+    <div class="right">
+      <ThemeToggle />
+      <PlatformPill />
+    </div>
+  </div>
+</header>
+<style>
+  .site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid transparent; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; }
+  .wordmark { font: 600 19px/1 var(--mono); letter-spacing: -0.02em; text-decoration: none; padding: 12px 0; }
+  .wordmark span { color: var(--accent); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .right { display: flex; align-items: center; gap: 10px; }
+  @media (max-width: 359px) { .right :global(.theme) { display: none; } }
+</style>

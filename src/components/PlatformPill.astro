@@ -1,0 +1,15 @@
+---
+import Monogram from "./Monogram.astro";
+import { SITE } from "~/config/site";
+---
+<a class="pill" href={SITE.platform.url} target="_blank" rel="noopener" data-platform-link="pill">
+  <Monogram size={22} />
+  <span class="full">{SITE.platform.name}</span><span class="short" aria-hidden="true">TBOP</span>
+  <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
+</a>
+<style>
+  .pill { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px; text-decoration: none; font: 500 14px/1 var(--sans); color: var(--text); background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(120deg, #f59e0b, #fbbf24 40%, #d97706) border-box; border: 1.5px solid transparent; box-shadow: 0 0 0 4px var(--saffron-soft); transition: transform .15s ease-out, box-shadow .15s ease-out; white-space: nowrap; }
+  .pill:hover { transform: translateY(-1px); box-shadow: 0 0 0 6px var(--saffron-soft); }
+  .short { display: none; }
+  @media (max-width: 479px) { .full { display: none; } .short { display: inline; } }
+</style>

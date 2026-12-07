@@ -1,0 +1,93 @@
+---
+// Print-styled résumé. scripts/resume-pdf.mjs renders it to public/somansh-resume.pdf.
+// Facts only from SPEC §3. No phone, no address, no GitHub (SPEC §0d.4).
+import Base from "~/layouts/Base.astro";
+import { SITE } from "~/config/site";
+import { EDUCATION, EXPERTISE, PROJECTS_RESUME, SKILLS } from "~/config/facts";
+const linkedin = "https://www.linkedin.com/in/somanshh";
+---
+<Base title="Résumé: Somansh" description="Résumé of Somansh, software engineer building AI agents and programming educator." noindex bare>
+  <main class="page" id="main">
+    <header>
+      <h1>Somansh</h1>
+      <p class="sub">Software Engineer · AI agents · Educator</p>
+      <p class="contact"><a href={`mailto:${SITE.email}`}>{SITE.email}</a> · <a href={SITE.url}>somansh.pages.dev</a> · <a href={linkedin}>linkedin.com/in/somanshh</a> · <a href={SITE.platform.url}>thebasicsofprogramming.com</a></p>
+    </header>
+
+    <section>
+      <h2>Experience</h2>
+      <article>
+        <div class="head"><h3>SolarWinds, Bengaluru: Associate Software Engineer</h3><span>Apr 2025 – present</span></div>
+        <ul>
+          <li>Built the initial prototype of an AI Documentation Generation Agent, then led a team of 5 to evolve it into a production agent integrating Jira, GitHub and Confluence; cut documentation effort from 2-week sprints to minutes.</li>
+          <li>CTO Appreciation Award, SolarWinds Accelerate 2026 (Apr 2026), for this work; drove adoption through a company-wide TechTalk.</li>
+          <li>Led end-to-end development of the Log Insights feature in the On-Prem Log Analyzer module.</li>
+          <li>Built an interactive “virtual buddy” onboarding system that cut new-joiner setup and knowledge-transfer time from months to days. Mentor interns and new joiners.</li>
+        </ul>
+      </article>
+      <article>
+        <div class="head"><h3>GoApptiv Pvt. Ltd., Mumbai: Junior Software Developer</h3><span>Jul 2024 – Feb 2025</span></div>
+        <ul>
+          <li>Automated finance reporting, cutting a report step from 2.5 hours to under a minute and saving 100+ hours a month.</li>
+          <li>Fixed load-balancing bottlenecks with a pub-sub design.</li>
+        </ul>
+      </article>
+      <article>
+        <div class="head"><h3>GoApptiv Pvt. Ltd., Mumbai: Software Development Intern</h3><span>Dec 2023 – Jun 2024</span></div>
+        <ul>
+          <li>Built an automated invoice-processing system that cleared a 20,000+ invoice backlog and cut manual verification by 70%.</li>
+          <li>Built a dynamic form-field management system.</li>
+        </ul>
+      </article>
+      <article>
+        <div class="head"><h3>Independent Coding Mentor & Instructor</h3><span>Jan 2023 – present</span></div>
+        <ul>
+          <li>Taught 50+ students worldwide (incl. Sri Lanka, US, UK, Canada, UAE) in Python, C++, Java, UNIX, and data structures & algorithms, with fees on a sliding scale.</li>
+          <li>Founder of The Basics of Programming: interactive explainers from real-life analogies down to the 0s and 1s.</li>
+          <li>Volunteer guest teacher of computer science at a free community school in Bengaluru (Nov 2024 – present).</li>
+        </ul>
+      </article>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <div class="head"><h3>{EDUCATION.degree}, {EDUCATION.school}</h3><span>{EDUCATION.dates}</span></div>
+      <p>{EDUCATION.detail}</p>
+    </section>
+
+    <section>
+      <h2>Expertise</h2>
+      <p>{EXPERTISE.map((e) => e.title).join(" · ")}</p>
+    </section>
+
+    <section>
+      <h2>Skills</h2>
+      <dl>{Object.entries(SKILLS).map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <ul>{PROJECTS_RESUME.map((p) => <li><strong>{p.title}</strong> ({p.stack}): {p.line}</li>)}</ul>
+    </section>
+  </main>
+</Base>
+<style is:global>
+  @page { size: A4; margin: 14mm 15mm; }
+  .page { max-width: 820px; margin: 0 auto; padding: 40px 28px; font-size: 14px; line-height: 1.5; }
+  @media print { html, body { background: #fff !important; color: #111 !important; } .page { padding: 0; font-size: 9.6pt; line-height: 1.42; } .skip { display: none; } }
+  .page h1 { font-size: 30px; letter-spacing: -0.03em; }
+  .page .sub { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .page .contact { margin-top: 8px; font-size: 13px; }
+  .page .contact a { color: inherit; }
+  .page section { margin-top: 18px; }
+  .page h2 { font: 600 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-bottom: 10px; }
+  .page h3 { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+  .page .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .page .head span { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .page article { margin-bottom: 10px; break-inside: avoid; }
+  .page ul { margin: 4px 0 0; padding-left: 18px; }
+  .page li { margin: 2px 0; }
+  .page dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+  .page dt { font-weight: 600; }
+  .page dd { margin: 0; }
+</style>
