@@ -78,7 +78,7 @@ const shots = [
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
-      @keyframes rise { from { opacity: .7; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+      @keyframes rise { from { transform: translateY(28px) scale(.985); } to { transform: none; } } /* transform only: no opacity, so text contrast holds at every frame */
     }
   }
 </style>
