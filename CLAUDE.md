@@ -1,0 +1,19 @@
+# Rules for any Claude session in this repo
+
+This is the owner's live portfolio (somansh.pages.dev, Astro static site on Cloudflare Pages). Keep it professional and concise. Owner guide: `OWNER_GUIDE.md`.
+
+## Never
+- Commit or print secrets (`.env*`, `*.local.*` stay untracked). Run `scripts/secret-scan.sh` before every push.
+- Add personal details: phone numbers, addresses, date of birth, personal Gmail, family, health, recommenders, application IDs or life story. Present the owner through work and teaching only. Public email: `learn@thebasicsofprogramming.com`.
+- Invent facts, numbers, clients, logos or awards. Every fact is in `src/config/facts.ts`. Company descriptions use only public facts from the company's official website.
+- Describe confidential internals of employers' products or show internal screens.
+- Link the owner's GitHub profile (hidden by owner).
+- Add AI or tool attribution (`Co-Authored-By`, "Generated with", model names). The `commit-msg` hook rejects them. Use conventional commits.
+- Touch DNS records. Deploy by hand: deploys happen only through CI on push to `main`.
+
+## Always
+- Run the checks before pushing: `npm run check && npm test && npm run build && npx playwright test --reporter=line`.
+- If the résumé content changes, rebuild the PDF: `npm run build:full`.
+- Keep both themes passing WCAG AA (axe tests), and keep reduced-motion fallbacks.
+- Keep the first screen (bento) fitting 1440×900 (a test checks this). If something doesn't help a recruiter decide in 30 seconds, leave it out.
+- At most one mascot appearance (the teaching tile).

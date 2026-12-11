@@ -15,6 +15,8 @@ flowchart LR
   hero["Hero: HTML name first"] -. after first interaction / 6 s idle .-> three["Three.js 0s-and-1s field"]
 ```
 
+> **Owner guide:** [`OWNER_GUIDE.md`](OWNER_GUIDE.md) explains, in plain English, how to change the site, what happens after a push, how to undo a change and where each kind of content lives. Rules for Claude sessions: [`CLAUDE.md`](CLAUDE.md).
+
 ## Local development
 ```bash
 npm ci
