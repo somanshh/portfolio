@@ -1,133 +1,59 @@
 ---
 import Base from "~/layouts/Base.astro";
 import Header from "~/components/Header.astro";
-import Hero from "~/components/Hero.astro";
-import PlatformCard from "~/components/PlatformCard.astro";
+import Bento from "~/components/Bento.astro";
+import Story from "~/components/Story.astro";
+import Projects from "~/components/Projects.astro";
 import Footer from "~/components/Footer.astro";
 import { SITE } from "~/config/site";
-import { EDUCATION, EXPERIENCE, EXPERTISE, NOW, TEACHING, WORK } from "~/config/facts";
+import { EDUCATION, EXPERTISE } from "~/config/facts";
 ---
 <Base>
-  <Header />
+  <Header themeToggle={false} />
   <main id="main">
-    <Hero />
-    <PlatformCard />
+    <Bento />
+    <Story />
+    <Projects />
 
     <section class="block" aria-labelledby="expertise">
       <div class="container">
-        <div class="block-head"><p class="eyebrow">01 · expertise</p><h2 id="expertise">What I work on</h2></div>
-        <ul class="grid">
+        <div class="block-head"><p class="eyebrow">expertise</p><h2 id="expertise">What I work on</h2></div>
+        <ul class="skills">
           {EXPERTISE.map((e) => (
-            <li class="cell">
-              <p class="eyebrow">{e.label}</p>
-              <h3>{e.title}</h3>
-              <p class="muted">{e.line}</p>
-              <p class="proof"><span aria-hidden="true">→</span> {e.proof}</p>
-            </li>
+            <li><h3>{e.title}</h3><p class="muted">{e.line}</p></li>
           ))}
         </ul>
       </div>
     </section>
 
-    <section class="block" aria-labelledby="experience">
-      <div class="container">
-        <div class="block-head"><p class="eyebrow">02 · experience</p><h2 id="experience">Experience</h2></div>
-        <ol class="rows">
-          {EXPERIENCE.map((x) => (
-            <li class="row">
-              <p class="dates mono">{x.dates}</p>
-              <div>
-                <h3>{x.role} <span class="muted">· {x.company}, {x.place}</span></h3>
-                <p class="muted">{x.impact}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+    <section class="block slim" aria-labelledby="education">
+      <div class="container edu">
+        <h2 id="education" class="eyebrow">education</h2>
+        <p><strong>{EDUCATION.degree}</strong>, {EDUCATION.school}<span class="muted edu-meta">{EDUCATION.dates} · {EDUCATION.detail}</span></p>
       </div>
     </section>
 
-    <section class="block" aria-labelledby="work">
-      <div class="container">
-        <div class="block-head"><p class="eyebrow">03 · selected work</p><h2 id="work">Selected work</h2></div>
-        <ul class="cards">
-          {WORK.map((w) => {
-            const Tag = w.href ? "a" : "div";
-            return (
-              <li>
-                <Tag class:list={["card", { platform: w.href.includes("thebasicsofprogramming") }]} {...(w.href ? { href: w.href, target: "_blank", rel: "noopener" } : {})}>
-                  <p class="eyebrow">{w.kind}</p>
-                  <h3>{w.title}{w.href && <span aria-hidden="true"> ↗</span>}{w.href && <span class="sr-only"> (opens in a new tab)</span>}</h3>
-                  <p class="muted">{w.body}</p>
-                  <ul class="tags" aria-label="Stack">{w.tags.map((t) => <li class="chip">{t}</li>)}</ul>
-                </Tag>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </section>
-
-    <section class="block" aria-labelledby="teaching">
-      <div class="container split">
-        <div class="block-head"><p class="eyebrow">04 · teaching</p><h2 id="teaching">{TEACHING.headline}</h2></div>
-        <div class="stack">
-          {TEACHING.lines.map((l) => <p>{l}</p>)}
-          <p><a class="link platform-link" href={SITE.platform.url} target="_blank" rel="noopener">Learn with me on The Basics of Programming<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="block" aria-labelledby="education">
-      <div class="container two">
-        <div>
-          <div class="block-head"><p class="eyebrow">05 · education</p><h2 id="education">Education</h2></div>
-          <h3>{EDUCATION.degree}</h3>
-          <p class="muted">{EDUCATION.school} · {EDUCATION.dates}</p>
-          <p class="muted">{EDUCATION.detail}</p>
-        </div>
-        <div>
-          <div class="block-head"><p class="eyebrow">06 · now</p><h2 id="now">Now</h2></div>
-          <ul class="now">{NOW.map((n) => <li>{n}</li>)}</ul>
-        </div>
+    <section class="block" aria-labelledby="contact">
+      <div class="container end">
+        <p class="eyebrow">contact</p>
+        <h2 id="contact" class="end-h">Building something, or want to learn? <a class="link" href={`mailto:${SITE.email}`}>Write to me</a>.</h2>
+        <p class="muted">{SITE.email} · I usually reply within a day or two.</p>
       </div>
     </section>
   </main>
   <Footer />
 </Base>
 <style>
-  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 960px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-  .cell { background: var(--surface); padding: 22px; display: grid; gap: 6px; align-content: start; }
-  .cell h3 { font-size: 1.05rem; }
-  .cell .muted { font-size: .95rem; }
-  .proof { font-size: .88rem; margin-top: 6px; color: var(--text); }
-  .proof span { color: var(--accent); }
-  .rows { list-style: none; margin: 0; padding: 0; }
-  .row { display: grid; gap: 4px 24px; padding: 18px 0; border-bottom: 1px solid var(--border); }
-  .row:first-child { padding-top: 0; }
-  @media (min-width: 720px) { .row { grid-template-columns: 190px 1fr; } }
-  .row h3 { font-size: 1.05rem; font-weight: 600; }
-  .row h3 .muted { font-weight: 450; }
-  .dates { font-size: 13px; color: var(--muted); padding-top: 3px; }
-  .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-  @media (min-width: 880px) { .cards { grid-template-columns: repeat(3, 1fr); } }
-  .cards > li { display: flex; }
-  .card { display: grid; gap: 10px; align-content: start; width: 100%; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); text-decoration: none; color: var(--text); transition: transform .2s ease-out, border-color .2s ease-out, box-shadow .2s ease-out; }
-  .card:hover { transform: translateY(-3px); border-color: var(--border-strong); box-shadow: 0 16px 36px -26px rgba(0,0,0,.4); }
-  .card.platform:hover { border-color: #f59e0b; }
-  .card h3 { font-size: 1.15rem; }
-  .card .muted { font-size: .95rem; }
-  .tags { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .split { display: grid; gap: 8px 48px; }
-  @media (min-width: 880px) { .split { grid-template-columns: 1fr 1.1fr; } }
-  .stack { display: grid; gap: 14px; color: var(--muted); max-width: 60ch; }
-  .platform-link { color: var(--saffron-text); font-weight: 600; text-decoration-color: currentColor; }
-  .platform-link:hover { color: var(--saffron-text); text-decoration-color: currentColor; }
-  .two { display: grid; gap: 48px; }
-  @media (min-width: 760px) { .two { grid-template-columns: 1fr 1fr; } }
-  .two h3 { font-size: 1.1rem; margin-bottom: 4px; }
-  .now { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-  .now li { padding-left: 22px; position: relative; }
-  .now li::before { content: ">"; position: absolute; left: 0; font-family: var(--mono); color: var(--accent); }
+  .skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px 32px; }
+  @media (min-width: 640px) { .skills { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) { .skills { grid-template-columns: repeat(3, 1fr); } }
+  .skills h3 { font-size: 1.02rem; }
+  .skills .muted { font-size: .95rem; margin-top: 4px; }
+  .slim { padding-block: 36px !important; }
+  .edu { display: grid; gap: 8px; }
+  .edu-meta { display: block; margin-top: 4px; }
+  @media (min-width: 820px) { .edu { grid-template-columns: 220px 1fr; align-items: baseline; gap: 40px; } }
+  .end { display: grid; gap: 14px; }
+  .end-h { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); line-height: 1.08; letter-spacing: -0.01em; max-width: 22ch; }
+  .end-h .link { text-decoration-thickness: 2px; text-underline-offset: 6px; }
 </style>

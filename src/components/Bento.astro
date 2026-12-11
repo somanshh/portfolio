@@ -1,0 +1,254 @@
+---
+// "At a glance" first screen (SPEC §0e.6): one screen on desktop, a tidy 2-column stack on phones.
+import ProfileIcon from "./ProfileIcon.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import Mascot from "./Mascot.astro";
+import { SITE, visibleProfiles } from "~/config/site";
+import { CURRENTLY, LOCAL_TIME, POSITIONING, ROLES, TEACHING_TILE } from "~/config/facts";
+const profiles = visibleProfiles();
+const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
+---
+<section class="bento-wrap" aria-label="At a glance">
+  <div class="bento">
+    <article class="tile intro">
+      <div class="who">
+        <picture>
+          <source type="image/avif" srcset="/images/somansh-192.avif 1x, /images/somansh-384.avif 2x" />
+          <source type="image/webp" srcset="/images/somansh-192.webp 1x, /images/somansh-384.webp 2x" />
+          <img class="avatar" src="/images/somansh-192.jpg" width="44" height="44" alt="Somansh" decoding="async" />
+        </picture>
+        <p class="who-line"><strong>Somansh</strong><span class="muted">Software Engineer · Educator</span></p>
+      </div>
+      <p class="iam">
+        <span class="sr-only">I'm a {ROLES.slice(0, -1).join(", ")} and {ROLES.at(-1)}.</span>
+        <span aria-hidden="true">I'm a <span class="role-slot"><span class="role" data-role>{ROLES[0]}</span></span></span>
+      </p>
+      <p class="pos">{POSITIONING}</p>
+      <p class="date mono" data-date aria-hidden="true">&nbsp;</p>
+    </article>
+
+    <article class="tile now">
+      <p class="eyebrow">currently</p>
+      <p class="big">{CURRENTLY.company}</p>
+      <p class="muted">{CURRENTLY.line}</p>
+      <p class="pulse mono"><span class="dot" aria-hidden="true"></span>since Apr 2025</p>
+    </article>
+
+    <article class="tile time" data-clock data-tz={LOCAL_TIME.tz}>
+      <p class="eyebrow">local time</p>
+      <svg class="clock" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" class="face" />
+        {ticks.map((a) => <line x1="50" y1="8" x2="50" y2={a % 90 === 0 ? 16 : 13} transform={`rotate(${a} 50 50)`} class="tick" />)}
+        <line x1="50" y1="50" x2="50" y2="28" class="hand h" data-h />
+        <line x1="50" y1="50" x2="50" y2="17" class="hand m" data-m />
+        <line x1="50" y1="56" x2="50" y2="14" class="hand s" data-s />
+        <circle cx="50" cy="50" r="3" class="pin" />
+      </svg>
+      <p class="clock-text"><span>{LOCAL_TIME.city}</span> · <time class="mono" data-time>--:--</time></p>
+    </article>
+
+    <article class="tile name" data-hero>
+      <canvas class="field" data-field aria-hidden="true"></canvas>
+      <h1 class="display" data-name>Somansh</h1>
+      <p class="name-line muted">AI agents · backend · teaching</p>
+    </article>
+
+    <a class="tile teach" href={SITE.platform.url} target="_blank" rel="noopener" data-platform-link="tile">
+      <p class="eyebrow">teaching</p>
+      <p class="big">{TEACHING_TILE.stat}</p>
+      <p class="teach-line">{TEACHING_TILE.line}</p>
+      <span class="mini-layers" aria-hidden="true">{["#F59E0B", "#A855F7", "#3B82F6", "#14B8A6", "#22C55E", "#EF4444", "#64748B"].map((c, i) => <span style={`--c:${c};--i:${i}`}></span>)}</span>
+      <span class="teach-foot">
+        <Mascot size={44} pose="wave" />
+        <span class="come">Come learn<span aria-hidden="true"> ↗</span><span class="sr-only"> on {SITE.platform.name} (opens in a new tab)</span></span>
+      </span>
+    </a>
+
+    <article class="tile contact">
+      <p class="eyebrow">contact</p>
+      <div class="mail">
+        <a class="mail-addr" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </div>
+      <ul class="profiles" aria-label="Profiles and contact">
+        <li class="email-group">
+          <a class="btn" href={`mailto:${SITE.email}`} data-email>Email</a>
+          <button class="btn icon-btn tip copy" type="button" data-copy={SITE.email} data-tip="Copy address" aria-label={`Copy ${SITE.email}`}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+          </button>
+        </li>
+        {profiles.map((p) => (
+          <li>
+            <a class="btn icon-btn tip" href={p.url} target="_blank" rel="noopener me" aria-label={`${p.label} (opens in a new tab)`} data-tip={p.label} data-profile={p.key}>
+              <ProfileIcon name={p.key} />
+            </a>
+          </li>
+        ))}
+        <li>
+          <a class="btn btn-primary" href={SITE.resumePdf} download="Somansh-resume.pdf" data-resume>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>
+            Résumé (PDF)
+          </a>
+        </li>
+      </ul>
+      <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+    </article>
+
+    <article class="tile theme-tile">
+      <p class="eyebrow">theme</p>
+      <ThemeToggle wide />
+      <p class="muted small">Auto follows your clock: dark from <span class="nw">7 pm</span> to <span class="nw">9 am</span>.</p>
+    </article>
+  </div>
+</section>
+
+<style>
+  .bento-wrap { width: 100%; max-width: var(--container); margin: 0 auto; padding: 8px 20px 40px; }
+  @media (min-width: 768px) { .bento-wrap { padding: 12px 32px 56px; } }
+  .bento { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "intro intro" "name name" "now time" "teach teach" "contact contact" "theme theme"; }
+  @media (min-width: 640px) and (max-width: 1023px) { .bento { grid-template-areas: "intro intro" "name name" "now time" "teach theme" "contact contact"; } }
+  @media (min-width: 1024px) {
+    .bento { gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto minmax(220px, 1fr) auto; grid-template-areas: "intro intro now time" "name name name teach" "contact contact theme teach"; min-height: clamp(600px, calc(100svh - 68px - 80px), 780px); }
+  }
+  .tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); color: var(--text); text-decoration: none; min-width: 0; }
+  @media (min-width: 768px) { .tile { padding: 22px; } }
+  .intro { grid-area: intro; min-height: 200px; }
+  .now { grid-area: now; }
+  .time { grid-area: time; }
+  .name { grid-area: name; justify-content: flex-end; min-height: 160px; }
+  @media (min-width: 640px) { .name { min-height: 200px; } }
+  .teach { grid-area: teach; }
+  .contact { grid-area: contact; }
+  .theme-tile { grid-area: theme; }
+  .big { font-family: var(--serif); font-size: clamp(2rem, 1.4rem + 2vw, 2.9rem); line-height: 1; letter-spacing: -0.01em; }
+  .small { font-size: 14px; line-height: 1.45; }
+
+  .who { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; border: 1px solid var(--border); background: var(--elevated); }
+  .who-line { display: grid; line-height: 1.3; font-size: 15px; }
+  .iam { margin-top: auto; padding-top: 12px; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem); letter-spacing: -0.02em; font-weight: 550; line-height: 1.2; }
+  .role-slot { display: inline-block; vertical-align: bottom; overflow: hidden; height: 1.2em; }
+  .role { display: inline-block; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.12em; color: var(--accent); transition: transform .35s ease-out, opacity .35s ease-out; }
+  .role.out { transform: translateY(-100%); opacity: 0; }
+  .role.in { transform: translateY(100%); opacity: 0; transition: none; }
+  .pos { color: var(--muted); max-width: 56ch; font-size: 15.5px; line-height: 1.5; }
+  .date { font-size: 12.5px; color: var(--faint); min-height: 1.4em; }
+
+  .pulse { margin-top: auto; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.5); }
+  @media (prefers-reduced-motion: no-preference) { .dot { animation: ping 2.4s ease-out infinite; } }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.45); } 80%, 100% { box-shadow: 0 0 0 9px rgba(34,197,94,0); } }
+
+  .time { align-items: flex-start; }
+  .clock { width: 92px; height: 92px; margin: 4px 0 2px; }
+  @media (min-width: 1024px) { .clock { width: 104px; height: 104px; margin: auto 0 4px; } }
+  .face { fill: var(--elevated); stroke: var(--border); stroke-width: 1.5; }
+  .tick { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+  .hand { stroke: var(--text); stroke-linecap: round; transform-origin: 50px 50px; }
+  .hand.h { stroke-width: 4.5; }
+  .hand.m { stroke-width: 3; }
+  .hand.s { stroke: var(--accent); stroke-width: 1.5; }
+  .pin { fill: var(--accent); }
+  .clock-text { font-size: 14px; color: var(--muted); }
+  .clock-text time { color: var(--text); font-weight: 600; white-space: nowrap; }
+  .nw { white-space: nowrap; }
+
+  .field { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease-out; pointer-events: none; }
+  .name[data-gl="on"] .field { opacity: .9; }
+  .display { position: relative; font-family: var(--serif); font-weight: 400; font-size: clamp(4.2rem, 1rem + 13vw, 11.5rem); line-height: .82; letter-spacing: -0.03em; margin-left: -0.04em; transition: color .8s ease-out; }
+  .name[data-gl="on"] .display { color: transparent; }
+  .name[data-gl="on"] .display::selection { color: var(--text); }
+  .name-line { position: relative; font-family: var(--mono); font-size: 13px; margin-top: 10px; }
+
+  .teach { background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(160deg, #f59e0b, var(--border) 45%, var(--border) 75%, #d97706) border-box; border: 1.5px solid transparent; transition: transform .2s ease-out, box-shadow .2s ease-out; }
+  .teach:hover { transform: translateY(-2px); box-shadow: 0 0 0 6px var(--saffron-soft); }
+  .teach .big { color: var(--saffron-text); }
+  .teach-line { color: var(--muted); font-size: 15px; line-height: 1.45; }
+  .mini-layers { display: none; }
+  @media (min-width: 1024px) { .mini-layers { display: grid; gap: 6px; margin-block: auto; padding-block: 16px; } .mini-layers span { height: 14px !important; } .mini-layers span { height: 12px; border-radius: 5px; background: var(--c); opacity: .85; width: calc(100% - var(--i) * 6%); } }
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) { .teach:hover .mini-layers span { transform: translateX(calc(var(--i) * 3px)); } .mini-layers span { transition: transform .3s ease-out; transition-delay: calc(var(--i) * 30ms); } }
+  .teach-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 10px; }
+  .come { font-weight: 600; color: var(--saffron-text); font-size: 15px; }
+
+  .contact .mail-addr { font-size: clamp(1rem, .9rem + .5vw, 1.3rem); font-weight: 550; letter-spacing: -0.01em; text-decoration: none; overflow-wrap: anywhere; }
+  .contact .mail-addr:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .profiles { list-style: none; margin: auto 0 0; padding: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .email-group { display: inline-flex; gap: 6px; }
+  .tip { position: relative; }
+  .tip::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translate(-50%, 4px); padding: 6px 9px; border-radius: 8px; background: var(--text); color: var(--bg); font: 500 12px/1 var(--sans); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease-out, transform .15s ease-out; z-index: 2; }
+  .tip:hover::after, .tip:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+  .contact { overflow: visible; }
+
+  .theme-tile { justify-content: space-between; }
+  @media (max-width: 1023px) { .theme-tile .small { font-size: 13px; } }
+</style>
+
+<script>
+  import { ROLES, LOCAL_TIME } from "~/config/facts";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Today's date in the visitor's locale.
+  const date = document.querySelector<HTMLElement>("[data-date]");
+  if (date) date.textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+  // Rotating role word (static under reduced motion; the full sentence is in sr-only text).
+  const role = document.querySelector<HTMLElement>("[data-role]");
+  if (role && !reduce) {
+    let i = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      i = (i + 1) % ROLES.length;
+      role.classList.add("out");
+      setTimeout(() => {
+        role.textContent = ROLES[i]!;
+        role.classList.remove("out"); role.classList.add("in");
+        requestAnimationFrame(() => requestAnimationFrame(() => role.classList.remove("in")));
+      }, 350);
+    }, 2600);
+  }
+
+  // Live Bengaluru clock. Ticks every second while visible; every 30 s under reduced motion.
+  const clock = document.querySelector<HTMLElement>("[data-clock]");
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat("en-US", { timeZone: LOCAL_TIME.tz, hour: "numeric", minute: "2-digit", hour12: true });
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: LOCAL_TIME.tz, hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" });
+    const [h, m, s] = (["h", "m", "s"] as const).map((k) => clock.querySelector<SVGElement>(`[data-${k}]`)!);
+    const text = clock.querySelector<HTMLTimeElement>("[data-time]")!;
+    if (reduce) s.style.display = "none";
+    let visible = true;
+    const tick = () => {
+      if (document.hidden || !visible) return;
+      const now = new Date();
+      const p = Object.fromEntries(parts.formatToParts(now).map((x) => [x.type, Number(x.value)]));
+      h.style.transform = `rotate(${((p.hour ?? 0) % 12) * 30 + (p.minute ?? 0) * 0.5}deg)`;
+      m.style.transform = `rotate(${(p.minute ?? 0) * 6}deg)`;
+      s.style.transform = `rotate(${(p.second ?? 0) * 6}deg)`;
+      text.textContent = fmt.format(now);
+      text.dateTime = now.toISOString();
+    };
+    tick();
+    new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; tick(); }).observe(clock);
+    setInterval(tick, reduce ? 30_000 : 1000);
+    document.addEventListener("visibilitychange", tick);
+  }
+
+  // Copy email.
+  const status = document.querySelector<HTMLElement>("[data-copy-status]");
+  document.querySelector<HTMLButtonElement>("[data-copy]")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    try { await navigator.clipboard.writeText(btn.dataset.copy ?? ""); btn.dataset.tip = "Copied"; if (status) status.textContent = "Email address copied"; }
+    catch { btn.dataset.tip = "Copy failed"; if (status) status.textContent = "Could not copy. The address is " + btn.dataset.copy; }
+    setTimeout(() => { btn.dataset.tip = "Copy address"; }, 1800);
+  });
+
+  // 0s-and-1s particle field behind the name: motion allowed + WebGL + first sign of a person (or 6 s idle).
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+  function hasWebGL() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } }
+  if (hero && !reduce && hasWebGL()) {
+    const start = () => import("../scripts/particles").then((m) => m.mount(hero)).catch(() => hero.removeAttribute("data-gl"));
+    const idle = (window as any).requestIdleCallback as undefined | ((cb: () => void, o?: { timeout: number }) => void);
+    let started = false;
+    const go = () => { if (started) return; started = true; (idle ? idle(start, { timeout: 1500 }) : setTimeout(start, 50)); };
+    for (const ev of ["pointermove", "pointerdown", "touchstart", "scroll", "keydown"]) window.addEventListener(ev, go, { once: true, passive: true });
+    window.addEventListener("load", () => setTimeout(go, 6000), { once: true });
+  }
+</script>

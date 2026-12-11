@@ -1,0 +1,47 @@
+---
+// Abstract illustration for the internal AI documentation agent: no product screens, no logos.
+---
+<svg class="agent-art" viewBox="0 0 640 400" role="img" aria-label="Illustration: tickets, code and pages flow into an agent, which writes finished documentation.">
+  <defs>
+    <linearGradient id="ag-core" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6e7cff" /><stop offset="1" stop-color="#3f4bbf" /></linearGradient>
+  </defs>
+  <rect width="640" height="400" class="ag-bg" />
+  <g class="ag-grid">{Array.from({ length: 15 }, (_, i) => <line x1={i * 46} y1="0" x2={i * 46} y2="400" />)}{Array.from({ length: 9 }, (_, i) => <line x1="0" y1={i * 50} x2="640" y2={i * 50} />)}</g>
+  {[["tickets", 70], ["code", 180], ["pages", 290]].map(([label, y]) => (
+    <g transform={`translate(40 ${Number(y) - 30})`}>
+      <rect width="132" height="60" rx="14" class="ag-src" />
+      <rect x="16" y="16" width="28" height="28" rx="7" class="ag-ico" />
+      <text x="56" y="36" class="ag-t">{label}</text>
+    </g>
+  ))}
+  {[70, 180, 290].map((y) => <path d={`M172 ${y} C 230 ${y}, 240 200, 282 200`} class="ag-flow" />)}
+  <g transform="translate(282 140)">
+    <rect width="120" height="120" rx="30" fill="url(#ag-core)" />
+    <circle cx="44" cy="54" r="7" fill="#fff" /><circle cx="76" cy="54" r="7" fill="#fff" />
+    <path d="M44 80 Q60 92 76 80" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" />
+    <text x="60" y="146" text-anchor="middle" class="ag-t">agent</text>
+  </g>
+  <path d="M402 200 H 448" class="ag-flow" />
+  <g transform="translate(448 92)">
+    <rect x="22" y="-10" width="150" height="196" rx="14" class="ag-doc back" />
+    <rect x="10" y="2" width="150" height="196" rx="14" class="ag-doc back" />
+    <rect width="150" height="210" rx="14" class="ag-doc" />
+    <rect x="18" y="22" width="84" height="12" rx="6" class="ag-h" />
+    {[52, 72, 92, 112, 132, 152, 172].map((y, i) => <rect x="18" y={y} width={i % 3 === 2 ? 74 : 114} height="8" rx="4" class="ag-line" />)}
+  </g>
+  <text x="523" y="335" text-anchor="middle" class="ag-t">docs, in minutes</text>
+</svg>
+<style>
+  .agent-art { width: 100%; height: 100%; display: block; }
+  .ag-bg { fill: var(--elevated); }
+  .ag-grid line { stroke: var(--border); stroke-width: 1; opacity: .55; }
+  .ag-src, .ag-doc { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.5; }
+  .ag-doc.back { opacity: .55; }
+  .ag-ico { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+  .ag-t { font: 500 17px var(--mono); fill: var(--text); }
+  .ag-flow { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 7 7; stroke-linecap: round; }
+  .ag-h { fill: var(--accent); opacity: .8; }
+  .ag-line { fill: var(--border-strong); opacity: .45; }
+  @media (prefers-reduced-motion: no-preference) { .ag-flow { animation: ag-dash 1.6s linear infinite; } }
+  @keyframes ag-dash { to { stroke-dashoffset: -28; } }
+</style>

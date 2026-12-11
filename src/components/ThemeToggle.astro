@@ -1,15 +1,17 @@
 ---
 import { AUTO_HINT } from "~/lib/theme";
+interface Props { wide?: boolean }
+const { wide = false } = Astro.props;
 const options = [
-  { value: "auto", label: AUTO_HINT, d: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 0 0-16Z" },
-  { value: "light", label: "Light theme", d: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z" },
-  { value: "dark", label: "Dark theme", d: "M21 14.5A9 9 0 0 1 9.5 3a9 9 0 1 0 11.5 11.5Z" },
+  { value: "auto", short: "Auto", label: AUTO_HINT, d: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2v16a8 8 0 0 0 0-16Z" },
+  { value: "light", short: "Light", label: "Light theme", d: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z" },
+  { value: "dark", short: "Dark", label: "Dark theme", d: "M21 14.5A9 9 0 0 1 9.5 3a9 9 0 1 0 11.5 11.5Z" },
 ] as const;
 ---
-<div class="theme" role="radiogroup" aria-label="Colour theme" data-theme-switch>
+<div class:list={["theme", { wide }]} role="radiogroup" aria-label="Colour theme" data-theme-switch>
   {options.map((o) => (
     <button type="button" role="radio" aria-checked="false" tabindex="-1" data-theme-choice={o.value} title={o.label} aria-label={o.label}>
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d={o.d} /></svg>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d={o.d} /></svg>{wide && <span class="lbl" aria-hidden="true">{o.short}</span>}
     </button>
   ))}
 </div>
@@ -17,6 +19,8 @@ const options = [
   .theme { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
   button { width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
   button:hover { color: var(--text); }
+  .wide { display: flex; width: 100%; }
+  .wide button { flex: 1; width: auto; height: 44px; gap: 6px; display: flex; align-items: center; justify-content: center; font: 500 14px/1 var(--sans); }
   button[aria-checked="true"] { background: var(--elevated); color: var(--text); box-shadow: 0 0 0 1px var(--border); }
 </style>
 <script>

@@ -14,7 +14,7 @@ test("home renders without console errors, name is real HTML text", async ({ pag
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Somansh" })).toBeVisible();
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.getByText("Software engineer building AI agents at SolarWinds.")).toBeVisible();
+  await expect(page.getByText(/I build AI agents at SolarWinds/)).toBeVisible();
   await page.waitForTimeout(1500);
   expect(errors).toEqual([]);
 });
@@ -48,7 +48,7 @@ test("no GitHub link anywhere (owner's choice)", async ({ page }) => {
 
 test("cross-links: header pill, featured card and footer point to the platform", async ({ page }) => {
   await page.goto("/");
-  for (const kind of ["pill", "card", "footer"]) {
+  for (const kind of ["pill", "tile", "card", "footer"]) {
     const a = page.locator(`[data-platform-link="${kind}"]`);
     await expect(a).toHaveAttribute("href", PLATFORM);
     await expect(a).toBeVisible();
@@ -143,3 +143,47 @@ for (const theme of ["light", "dark"]) {
     });
   }
 }
+
+test.describe("§0e.6 portfolio", () => {
+  test("at a glance fits one screen at 1440×900 and every tile is there", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const bento = page.locator(".bento");
+    const box = (await bento.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(900);
+    for (const t of ["currently", "local time", "teaching", "contact", "theme"]) await expect(bento.getByText(t, { exact: true })).toBeVisible();
+    await expect(page.locator("[data-time]")).toHaveText(/^\d{1,2}:\d{2} (AM|PM)$/);
+    await expect(page.locator("[data-bit]")).toHaveCount(1);
+  });
+  test("experience reads as three chapters, then projects with TBOP first; no student projects", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".chapter")).toHaveCount(3);
+    const titles = await page.locator(".project h3").allTextContents();
+    expect(titles[0]).toContain("The Basics of Programming");
+    expect(titles[1]).toContain("AI Documentation Agent");
+    expect(titles).toHaveLength(2);
+    for (const path of ["/", "/resume/"]) {
+      await page.goto(path);
+      const html = await page.content();
+      expect(html, path).not.toMatch(/TRAFFIC-GAME|PAWS-FOR-U/i);
+    }
+  });
+  test("project screenshots follow the theme", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("somansh-theme", "dark"));
+    await page.goto("/");
+    const shot = page.locator(".shot.main");
+    await shot.scrollIntoViewIfNeeded();
+    await expect(shot.locator("picture.t-dark img, .t-dark img, img.t-dark").first()).toBeVisible();
+    await expect(shot.locator("picture.t-light img, .t-light img, img.t-light").first()).toBeHidden();
+  });
+  test("reduced motion: role word does not rotate", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const role = page.locator("[data-role]");
+    const first = await role.textContent();
+    await page.waitForTimeout(3200);
+    await expect(role).toHaveText(first ?? "");
+    await ctx.close();
+  });
+});

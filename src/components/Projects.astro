@@ -1,0 +1,84 @@
+---
+import { Picture } from "astro:assets";
+import AgentArt from "./AgentArt.astro";
+import Monogram from "./Monogram.astro";
+import { PROJECTS } from "~/config/facts";
+import homeLight from "~/assets/work/home-light.png";
+import homeDark from "~/assets/work/home-dark.png";
+import explainerLight from "~/assets/work/explainer-light.png";
+import explainerDark from "~/assets/work/explainer-dark.png";
+import roadmapLight from "~/assets/work/roadmap-light.png";
+import roadmapDark from "~/assets/work/roadmap-dark.png";
+const [tbop, agent] = PROJECTS;
+const shots = [
+  { cls: "main", light: homeLight, dark: homeDark, alt: "The Basics of Programming home page: a button peeled into seven layers, from what you see down to 0s and 1s.", sizes: "(min-width: 1080px) 640px, 92vw", widths: [480, 800, 1280] },
+  { cls: "sub a", light: explainerLight, dark: explainerDark, alt: "An explainer's step-by-step diagram next to the step's text.", sizes: "(min-width: 1080px) 320px, 46vw", widths: [320, 640] },
+  { cls: "sub b", light: roadmapLight, dark: roadmapDark, alt: "The learning roadmap: explainers connected in reading order.", sizes: "(min-width: 1080px) 320px, 46vw", widths: [320, 640] },
+];
+---
+<section class="block" aria-labelledby="work">
+  <div class="container wide">
+    <div class="block-head"><p class="eyebrow">selected work</p><h2 id="work">Projects</h2></div>
+    <ul class="projects">
+      <li>
+        <a class="project tbop reveal" href={tbop!.href} target="_blank" rel="noopener" data-platform-link="card">
+          <div class="visual shots">
+            {shots.map((s) => (
+              <figure class:list={["shot", s.cls]}>
+                <Picture class="t-light" src={s.light} alt={s.alt} widths={s.widths} sizes={s.sizes} formats={["avif", "webp"]} loading="lazy" decoding="async" />
+                <Picture class="t-dark" src={s.dark} alt="" widths={s.widths} sizes={s.sizes} formats={["avif", "webp"]} loading="lazy" decoding="async" />
+              </figure>
+            ))}
+          </div>
+          <div class="text">
+            <p class="eyebrow with-mark"><Monogram size={22} /> {tbop!.kind}</p>
+            <h3>{tbop!.title}<span class="arrow" aria-hidden="true">&nbsp;↗</span><span class="sr-only"> (opens in a new tab)</span></h3>
+            <p class="muted">{tbop!.story}</p>
+            <ul class="tags" aria-label="Tags">{tbop!.tags.map((t) => <li class="chip">{t}</li>)}</ul>
+          </div>
+        </a>
+      </li>
+      <li>
+        <article class="project agent reveal">
+          <div class="visual art"><AgentArt /></div>
+          <div class="text">
+            <p class="eyebrow">{agent!.kind}</p>
+            <h3>{agent!.title}</h3>
+            <p class="muted">{agent!.story}</p>
+            <ul class="tags" aria-label="Tags">{agent!.tags.map((t) => <li class="chip">{t}</li>)}</ul>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </div>
+</section>
+<style>
+  .wide { max-width: 1240px; }
+  .projects { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+  .project { display: grid; gap: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); color: var(--text); text-decoration: none; transition: border-color .2s ease-out, box-shadow .2s ease-out; }
+  @media (min-width: 900px) { .project { grid-template-columns: 1.55fr 1fr; align-items: stretch; } .agent { grid-template-columns: 1fr 1.55fr; } .agent .visual { order: 2; } }
+  .tbop:hover { border-color: #f59e0b; box-shadow: 0 0 0 6px var(--saffron-soft); }
+  .tbop:hover .shot.main { transform: translateY(-4px); }
+  .visual { position: relative; background: var(--elevated); min-height: 240px; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px; background: radial-gradient(120% 90% at 0% 0%, var(--saffron-soft), transparent 60%), var(--elevated); }
+  @media (min-width: 768px) { .shots { padding: 28px; gap: 16px; } }
+  .shot { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 18px 40px -26px rgba(0,0,0,.45); background: var(--surface); transition: transform .3s ease-out; }
+  .shot.main { grid-column: 1 / -1; }
+  .shot :global(img) { width: 100%; height: auto; display: block; }
+  :global([data-theme="dark"]) .shot :global(.t-light), :global([data-theme="light"]) .shot :global(.t-dark) { display: none; }
+  .art { display: grid; }
+  .text { display: grid; align-content: center; gap: 12px; padding: 24px; }
+  @media (min-width: 900px) { .text { padding: 36px; } }
+  .with-mark { display: flex; align-items: center; gap: 10px; }
+  .text h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.8rem, 1.4rem + 1.2vw, 2.5rem); letter-spacing: -0.01em; line-height: 1.05; }
+  .tbop h3 { color: var(--text); }
+  .tbop h3 .arrow { color: var(--saffron-text); font-family: var(--sans); font-size: .6em; vertical-align: .25em; }
+  .text .muted { max-width: 52ch; }
+  .tags { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+      @keyframes rise { from { opacity: .7; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+    }
+  }
+</style>
