@@ -68,7 +68,7 @@ Platform (`platform/`):
 4. Commit and push. The build fails with a clear message if the file is missing or the definition is too long.
 
 Portfolio (`portfolio/`):
-- **All text** (the Work cards for experience and projects in `WORK`, the Expertise and Education tiles, the intro line): `src/config/facts.ts`. The Work deck is `src/components/Work.astro`.
+- **All text** (experience and projects in `WORK`, the Expertise and Education tiles, the intro line): `src/config/facts.ts`. Experience entries show in the timeline (`src/components/Experience.astro`); projects show in the Projects deck (`src/components/Work.astro`).
 - **Email, links and profiles:** `src/config/site.ts`.
 - **Résumé:** the page is `src/pages/resume.astro`. The PDF is rebuilt with `npm run build:full`.
 

@@ -1,0 +1,53 @@
+---
+// Experience (§0g.4): the pre-Release-5 timeline design, restored and polished. Newest first, with the Release 5
+// plain-language text. Each entry has an anchor (#experience-<id>) so the "Currently at" tile can link to it.
+import { WORK } from "~/config/facts";
+const jobs = WORK.filter((w) => w.kind === "Experience");
+---
+<section class="block" aria-labelledby="experience-h">
+  <div class="container">
+    <div class="block-head"><p class="eyebrow">experience</p><h2 id="experience-h">Experience</h2></div>
+    <ol class="story">
+      {jobs.map((j) => {
+        const [role, place] = j.role.split(" · ");
+        return (
+          <li class="chapter" id={`experience-${j.id}`} tabindex="-1">
+            <div class="meta">
+              <p class="dates mono">{j.dates}</p>
+              <h3 class="co">{j.title}</h3>
+              <p class="role">{role}</p>
+              {place && <p class="place muted">{place}</p>}
+            </div>
+            <div class="tell">
+              {"stat" in j && j.stat && <p class="stat"><span class="stat-big">{j.stat.big}</span> <span class="muted">{j.stat.small}</span></p>}
+              <p class="body">{j.body}</p>
+              <ul class="tags" aria-label="Highlights">{j.chips.map((t) => <li class="chip">{t}</li>)}</ul>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+<style>
+  .story { list-style: none; margin: 0; padding: 0; display: grid; }
+  .chapter { position: relative; display: grid; gap: 12px 44px; padding: 0 0 40px 28px; scroll-margin-top: 96px; border-radius: 14px; }
+  .chapter:focus { outline: none; }
+  .chapter:focus-visible, .chapter:target { outline: 2px solid var(--accent); outline-offset: 10px; }
+  /* Timeline: a line through the dates, one dot per job; the current job's dot is filled. */
+  .chapter::before { content: ""; position: absolute; left: 5px; top: 12px; bottom: -8px; width: 1.5px; background: var(--border); }
+  .chapter:last-child::before { display: none; }
+  .chapter::after { content: ""; position: absolute; left: 0; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); box-sizing: border-box; }
+  .chapter:first-child::after { background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+  .chapter:last-child { padding-bottom: 0; }
+  @media (min-width: 820px) { .chapter { grid-template-columns: 240px 1fr; padding-left: 36px; padding-bottom: 48px; } }
+  .dates { font-size: 13px; color: var(--muted); }
+  .co { font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1.05; letter-spacing: -0.01em; margin-top: 4px; }
+  .role { font-size: 15px; font-weight: 550; margin-top: 6px; line-height: 1.4; }
+  .place { font-size: 14.5px; }
+  .tell { display: grid; gap: 12px; max-width: 66ch; align-content: start; }
+  .stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14.5px; }
+  .stat-big { font-family: var(--serif); font-size: 1.6rem; line-height: 1.1; color: var(--accent); white-space: nowrap; }
+  .body { color: var(--muted); line-height: 1.65; }
+  .tags { list-style: none; padding: 0; margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+</style>

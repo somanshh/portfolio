@@ -77,21 +77,36 @@ test("Auto follows the clock", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-test("particle field mounts with motion allowed", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium");
-  await page.goto("/");
-  await page.mouse.move(400, 300);
-  await expect(page.locator("[data-hero]")).toHaveAttribute("data-gl", "on", { timeout: 10_000 });
+// §0g.3: the name in 0s and 1s. Bits flip now and then; reduced motion gets one static frame.
+const bitsHash = (page: import("@playwright/test").Page) => page.locator("[data-field]").evaluate((c: HTMLCanvasElement) => {
+  const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+  let h = 0; for (let i = 3; i < d.length; i += 4 * 7) h = (h * 31 + d[i]!) | 0;
+  return h;
 });
 
-test("reduced motion: static typographic hero, no WebGL", async ({ browser }) => {
+test("name tile: 'Somansh' drawn in 0s and 1s, still a real heading, bits flip", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.locator("[data-hero]");
+  await expect(hero).toHaveAttribute("data-bits", "on", { timeout: 10_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "Somansh" })).toBeAttached();
+  const a = await bitsHash(page);
+  await page.waitForTimeout(1200);
+  expect(await bitsHash(page)).not.toBe(a);
+  // Balanced, never dominating: the name stays well inside its tile.
+  const [tile, name] = await Promise.all([hero.boundingBox(), page.locator("[data-name]").evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; })]);
+  expect(name).toBeLessThan(tile!.width * 0.92);
+});
+
+test("reduced motion: the 0s and 1s are static", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/");
-  await page.mouse.move(400, 300);
-  await page.waitForTimeout(2500);
-  await expect(page.locator("[data-hero]")).not.toHaveAttribute("data-gl", "on");
-  await expect(page.getByRole("heading", { level: 1, name: "Somansh" })).toBeVisible();
+  await expect(page.locator("[data-hero]")).toHaveAttribute("data-bits", "on", { timeout: 10_000 });
+  await page.mouse.move(300, 420);
+  const a = await bitsHash(page);
+  await page.waitForTimeout(1500);
+  expect(await bitsHash(page)).toBe(a);
+  await expect(page.getByRole("heading", { level: 1, name: "Somansh" })).toBeAttached();
   await ctx.close();
 });
 
@@ -152,12 +167,25 @@ test.describe("§0e.6 portfolio", () => {
     const bento = page.locator(".bento");
     const box = (await bento.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(900);
-    for (const t of ["currently", "local time", "teaching", "contact"]) await expect(bento.getByText(t, { exact: true })).toBeVisible();
+    for (const t of ["currently at", "local time", "teaching", "contact"]) await expect(bento.getByText(t, { exact: true })).toBeVisible();
     for (const h of ["Expertise", "Education"]) await expect(bento.getByRole("heading", { level: 2, name: h })).toBeVisible();
     await expect(page.locator("[data-time]")).toHaveText(/^\d{1,2}:\d{2} (AM|PM)$/);
     await expect(page.locator("[data-bit]")).toHaveCount(1);
     await expect(page.locator(".site-header .theme")).toBeVisible();
   });
+});
+
+test("§0g.5 bento sizes: small clock tile, name tile is the hero, at 1280/1440/1920", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  for (const [w, h] of [[1280, 800], [1440, 900], [1920, 1080]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/");
+    const area = async (sel: string) => { const b = (await page.locator(sel).boundingBox())!; return { w: b.width, a: b.width * b.height }; };
+    const [time, now, name, intro] = await Promise.all([area(".tile.time"), area(".tile.now"), area(".tile.name"), area(".tile.intro")]);
+    expect(time.w, `${w}: clock tile is small`).toBeLessThan(now.w * 0.6);
+    for (const other of [time, now, intro]) expect(name.a, `${w}: name tile is the largest`).toBeGreaterThan(other.a);
+    if (w === 1440) expect((await page.locator(".bento").boundingBox())!.y + (await page.locator(".bento").boundingBox())!.height).toBeLessThanOrEqual(900);
+  }
 });
 
 test.describe("§0f.9 portfolio", () => {
@@ -180,17 +208,21 @@ test.describe("§0f.9 portfolio", () => {
   test("section headings are as large as other headings", async ({ page }) => {
     await page.goto("/");
     const size = (sel: string) => page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-    const ref = await size("#work-h");
+    const ref = await size("#experience-h");
     for (const sel of ["#exp-h", "#edu-h"]) expect(await size(sel), sel).toBeGreaterThanOrEqual(ref * 0.7);
     expect(await size("#exp-h")).toBeGreaterThanOrEqual(20);
   });
 
-  test("work: experience newest first, then three projects; PAWS-FOR-U also in the résumé", async ({ page }) => {
+  test("experience timeline newest first; the deck keeps only the three projects; PAWS-FOR-U also in the résumé", async ({ page }) => {
     await page.goto("/");
+    const chapters = page.locator(".story .chapter");
+    await expect(chapters.locator(".co")).toHaveText(["SolarWinds", "GoApptiv", "GoApptiv"]);
+    await expect(chapters.locator(".role")).toHaveText(["Associate Software Engineer", "Junior Software Developer", "Software Development Intern"]);
+    await expect(chapters.locator(".dates")).toHaveText([/Apr 2025/, /Jul 2024/, /Dec 2023/]);
     const titles = (await page.locator("[data-card] .card-title").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(titles.map((t) => t.replace(/ ↗.*$/, "").replace(/\s*\(opens.*$/, ""))).toEqual(["SolarWinds", "GoApptiv", "GoApptiv", "The Basics of Programming", "AI Documentation Agent", "PAWS-FOR-U"]);
+    expect(titles.map((t) => t.replace(/ ↗.*$/, "").replace(/\s*\(opens.*$/, ""))).toEqual(["The Basics of Programming", "AI Documentation Agent", "PAWS-FOR-U"]);
     const tags = await page.locator("[data-card] .tag").allTextContents();
-    expect(tags).toEqual(["Experience", "Experience", "Experience", "Project", "Project", "Project"]);
+    expect(tags).toEqual(["Project", "Project", "Project"]);
     for (const c of await page.locator("[data-card]").all()) {
       const chips = await c.locator(".chip").count();
       expect(chips).toBeGreaterThanOrEqual(2); expect(chips).toBeLessThanOrEqual(3);
@@ -209,18 +241,21 @@ test.describe("§0f.9 portfolio", () => {
     await expect(cy).toHaveClass(/is-pinned/);
     const top = await cy.evaluate((e) => e.getBoundingClientRect().top + scrollY);
     const step = await page.evaluate(() => innerHeight * 0.6);
-    await page.evaluate((y) => scrollTo(0, y), top - 68 + step * 2);
-    await expect(page.locator('[data-card="2"]')).toHaveAttribute("data-pos", "0");
-    await expect(page.locator('[data-cy-jump="2"]')).toHaveAttribute("aria-current", "true");
-    await page.locator('[data-cy-jump="4"]').click();
-    await expect(page.locator('[data-card="4"]')).toHaveAttribute("data-pos", "0");
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top - 68 + step * 3.5);
+    await page.evaluate((y) => scrollTo(0, y), top - 68 + step * 1);
+    await expect(page.locator('[data-card="1"]')).toHaveAttribute("data-pos", "0");
+    await expect(page.locator('[data-cy-jump="1"]')).toHaveAttribute("aria-current", "true");
+    await page.locator('[data-cy-jump="0"]').click();
+    await expect(page.locator('[data-card="0"]')).toHaveAttribute("data-pos", "0");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(top - 68 + step * 0.5);
     await page.keyboard.press("ArrowDown");
-    await expect(page.locator('[data-card="5"]')).toHaveAttribute("data-pos", "0");
+    await expect(page.locator('[data-card="1"]')).toHaveAttribute("data-pos", "0");
     await page.keyboard.press("PageUp");
-    await expect(page.locator('[data-card="4"]')).toHaveAttribute("data-pos", "0");
+    await expect(page.locator('[data-card="0"]')).toHaveAttribute("data-pos", "0");
+    // §0g.4: cards about 15–20% bigger than the Release 5 deck (500 px).
+    const deckH = await page.locator(".cy-deck").evaluate((e) => e.getBoundingClientRect().height);
+    expect(deckH).toBeGreaterThanOrEqual(575);
     // At the last card, ↓ falls through to normal scrolling (no trap).
-    await page.locator('[data-cy-jump="5"]').click();
+    await page.locator('[data-cy-jump="2"]').click();
     await page.waitForTimeout(900);
     const y0 = await page.evaluate(() => scrollY);
     await page.keyboard.press("PageDown");
@@ -229,13 +264,16 @@ test.describe("§0f.9 portfolio", () => {
     expect(cyBottom).toBeLessThan(900 + step);
   });
 
-  test("Currently tile goes to the SolarWinds card and focuses it", async ({ page }) => {
+  test("Currently at tile shows SolarWinds and goes to the SolarWinds experience entry", async ({ page }) => {
     await page.goto("/");
-    await page.locator("[data-now-link]").click();
-    const card = page.locator("#work-solarwinds");
-    await expect(card).toBeFocused();
-    await expect(card).toBeInViewport();
-    await expect(card.locator(".card-in")).toBeVisible();
+    const now = page.locator("[data-now-link]");
+    await expect(now).toContainText("SolarWinds");
+    await expect(now).toContainText("Software engineer · AI agents & automation");
+    await now.click();
+    await expect(page).toHaveURL(/#experience-solarwinds$/);
+    const entry = page.locator("#experience-solarwinds");
+    await expect(entry).toBeInViewport();
+    await expect(entry.locator(".co")).toHaveText("SolarWinds");
   });
 
   test("phones and reduced motion get a plain stacked list", async ({ browser, page }, info) => {
@@ -251,21 +289,6 @@ test.describe("§0f.9 portfolio", () => {
     await expect(p.locator("[data-cy]")).not.toHaveClass(/is-pinned/);
     for (const c of await p.locator("[data-card] .card-in").all()) await expect(c).toBeVisible();
     await ctx.close();
-  });
-
-  test("the 0s and 1s settle into solid, readable text within ~2 s", async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium");
-    await page.goto("/");
-    await page.mouse.move(400, 300);
-    const hero = page.locator("[data-hero]");
-    await expect(hero).toHaveAttribute("data-gl", "on", { timeout: 10_000 });
-    const t0 = Date.now();
-    await expect(hero).toHaveAttribute("data-settled", "", { timeout: 2500 });
-    await page.waitForTimeout(600);
-    expect(Date.now() - t0).toBeLessThan(3200);
-    const color = await page.locator("[data-name]").evaluate((e) => getComputedStyle(e).color);
-    expect(color).not.toMatch(/rgba\(.*, 0\)|transparent/);
-    await expect(page.getByRole("heading", { level: 1, name: "Somansh" })).toBeVisible();
   });
 
   test("reduced motion: role word does not rotate", async ({ browser }) => {
