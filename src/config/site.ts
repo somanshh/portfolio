@@ -7,7 +7,7 @@ export const SITE = {
   url: "https://somansh.pages.dev",
   title: "Somansh: Software Engineer & Educator",
   description:
-    "Software engineer building AI agents at SolarWinds. Teaching programming from first principles to 50+ students worldwide since 2023.",
+    "Software engineer at SolarWinds. I automate things with AI and teach programming from the basics up.",
   email: "learn@thebasicsofprogramming.com",
   /** The platform (SPEC §6.2b). The saffron accent appears only on links to it. */
   platform: { name: "The Basics of Programming", url: "https://thebasicsofprogramming.com" },

@@ -24,7 +24,7 @@ canvas{position:absolute;inset:0}
 .w{position:absolute;left:84px;top:64px;font-family:M;font-size:24px;color:#A9A69F}.w b{color:#A9B1FF;font-weight:400}
 </style></head><body><canvas id="c" width="1200" height="630"></canvas>
 <p class="w"><b>$</b> whoami</p>
-<div class="t"><p class="r">Software engineer building AI agents.<br/>Teaching programming from first principles.</p><p class="u">somansh.pages.dev</p></div>
+<div class="t"><p class="r">Software engineer at SolarWinds.<br/>I automate things with AI and teach programming from the basics up.</p><p class="u">somansh.pages.dev</p></div>
 <script>
 const c=document.getElementById('c'),g=c.getContext('2d');
 const o=document.createElement('canvas');o.width=1200;o.height=630;const q=o.getContext('2d');
