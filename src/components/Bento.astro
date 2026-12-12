@@ -26,12 +26,12 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
       <p class="date mono" data-date aria-hidden="true">&nbsp;</p>
     </article>
 
-    <a class="tile now" href="#work-solarwinds" data-now-link>
-      <p class="eyebrow">currently</p>
+    <a class="tile now" href="#experience-solarwinds" data-now-link>
+      <p class="eyebrow">currently at</p>
       <p class="big">{CURRENTLY.company}</p>
       <p class="muted">{CURRENTLY.line}</p>
       <p class="pulse mono"><span class="dot" aria-hidden="true"></span>since Apr 2025<span class="now-go" aria-hidden="true">↓</span></p>
-      <span class="sr-only">: see the SolarWinds card in Work</span>
+      <span class="sr-only">: see SolarWinds in Experience</span>
     </a>
 
     <article class="tile time" data-clock data-tz={LOCAL_TIME.tz}>
@@ -44,11 +44,12 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
         <line x1="50" y1="56" x2="50" y2="14" class="hand s" data-s />
         <circle cx="50" cy="50" r="3" class="pin" />
       </svg>
-      <p class="clock-text"><span>{LOCAL_TIME.city}</span> · <time class="mono" data-time>--:--</time></p>
+      <p class="clock-text"><span>{LOCAL_TIME.city}</span><span class="sep" aria-hidden="true"> · </span><time class="mono" data-time>--:--</time></p>
     </article>
 
     <article class="tile name" data-hero>
       <canvas class="field" data-field aria-hidden="true"></canvas>
+      <!-- §0g.3: the real text stays here for screen readers and selection; the canvas redraws it in 0s and 1s. -->
       <h1 class="display" data-name>Somansh</h1>
       <p class="name-line muted">AI agents · backend · teaching</p>
     </article>
@@ -114,10 +115,18 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 <style>
   .bento-wrap { width: 100%; max-width: var(--container); margin: 0 auto; padding: 8px 20px 40px; }
   @media (min-width: 768px) { .bento-wrap { padding: 12px 32px 56px; } }
-  .bento { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "intro intro" "name name" "now time" "teach teach" "exp exp" "edu edu" "contact contact"; }
-  @media (min-width: 640px) and (max-width: 1023px) { .bento { grid-template-areas: "intro intro" "name name" "now time" "exp exp" "edu teach" "contact contact"; } }
+  .bento { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "intro intro" "name name" "now now" "time time" "teach teach" "exp exp" "edu edu" "contact contact"; }
+  @media (min-width: 640px) and (max-width: 1023px) { .bento { grid-template-areas: "intro intro" "name name" "now now" "time time" "exp exp" "edu teach" "contact contact"; } }
+  /* §0g.5: below 1024 px the clock is a slim strip under "currently at", so neither tile is cramped. */
+  @media (max-width: 1023px) {
+    .tile.time { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; row-gap: 2px; align-items: center; padding-block: 14px; }
+    .time .clock { grid-column: 1; grid-row: 1 / 3; width: 52px; height: 52px; margin: 0; }
+    .time .eyebrow { grid-column: 2; grid-row: 1; align-self: end; justify-self: start; }
+    .time .clock-text { grid-column: 2; grid-row: 2; align-self: start; justify-self: start; }
+  }
   @media (min-width: 1024px) {
-    .bento { gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto minmax(180px, 1fr) auto auto; grid-template-areas: "intro intro now time" "name name name teach" "exp exp edu teach" "contact contact contact contact"; min-height: clamp(600px, calc(100svh - 68px - 60px), 800px); }
+    /* §0g.5: 12 columns. The clock is a small tile (2/12); the "currently at" tile gets the room (4/12); the name tile is the hero. */
+    .bento { gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto minmax(200px, 1fr) auto auto; grid-template-areas: "intro intro intro intro intro intro now now now now time time" "name name name name name name name name name teach teach teach" "exp exp exp exp exp exp edu edu edu teach teach teach" "contact contact contact contact contact contact contact contact contact contact contact contact"; min-height: clamp(600px, calc(100svh - 68px - 60px), 800px); }
   }
   .tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); color: var(--text); text-decoration: none; min-width: 0; }
   @media (min-width: 768px) { .tile { padding: 22px; } }
@@ -152,7 +161,13 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 
   .time { align-items: flex-start; }
   .clock { width: 92px; height: 92px; margin: 4px 0 2px; }
-  @media (min-width: 1024px) { .clock { width: 104px; height: 104px; margin: auto 0 4px; } }
+  @media (min-width: 1024px) {
+    .time { align-items: center; justify-content: center; text-align: center; gap: 10px; }
+    .time .eyebrow { align-self: stretch; text-align: left; }
+    .clock { width: 72px; height: 72px; margin: auto 0 0; }
+    .clock-text { display: grid; margin-bottom: auto; line-height: 1.35; }
+    .clock-text .sep { display: none; }
+  }
   .face { fill: var(--elevated); stroke: var(--border); stroke-width: 1.5; }
   .tick { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
   .hand { stroke: var(--text); stroke-linecap: round; transform-origin: 50px 50px; }
@@ -165,12 +180,11 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
   .nw { white-space: nowrap; }
 
   .field { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease-out; pointer-events: none; }
-  .name[data-gl="on"] .field { opacity: .9; }
-  .display { position: relative; font-family: var(--serif); font-weight: 400; font-size: clamp(5.2rem, 1rem + 18vw, 11rem); line-height: .82; letter-spacing: -0.03em; margin-left: -0.04em; transition: color .8s ease-out; }
-  .name[data-gl="on"] .display { color: transparent; }
-  /* §0f.9: the field settles into solid, crisp text within ~2 s; the field then fades back to a faint drift. */
-  .name[data-gl="on"][data-settled] .display { color: var(--text); transition: color .45s ease-out; }
-  .name[data-gl="on"] .display::selection { color: var(--text); }
+  .name[data-bits="on"] .field { opacity: 1; transition-duration: .5s; }
+  /* §0g.3: the name in 0s and 1s. Heavy sans so the letterforms hold enough bits to read at 390 px. */
+  .display { position: relative; font-family: var(--sans); font-weight: 800; font-size: clamp(3.4rem, .5rem + 15vw, 6rem); line-height: .95; letter-spacing: -0.045em; margin-left: -0.03em; }
+  .name[data-bits="on"] .display { color: transparent; }
+  .name[data-bits="on"] .display::selection { color: var(--text); background: var(--accent-soft, rgba(99,102,241,.25)); }
   .name-line { position: relative; font-family: var(--mono); font-size: 13px; margin-top: 10px; }
 
   .teach { background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(160deg, #f59e0b, var(--border) 45%, var(--border) 75%, #d97706) border-box; border: 1.5px solid transparent; transition: transform .2s ease-out, box-shadow .2s ease-out; }
@@ -193,7 +207,7 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
   .contact { overflow: visible; }
 
   /* Expertise + Education tiles (§0f.9): real headings at the same size as other headings. */
-  @media (min-width: 1024px) { .display { font-size: clamp(6rem, 1rem + 9vw, 10rem); } .exp, .edu { gap: 6px; } }
+  @media (min-width: 1024px) { .display { font-size: clamp(6rem, 2rem + 6vw, 9rem); } .exp, .edu { gap: 6px; } }
   .tile-h { font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); }
   .exp-lead { font-weight: 600; font-size: 15.5px; }
   .exp-points { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
@@ -203,7 +217,7 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
   .edu .muted { font-size: 14.5px; }
   .edu-meta { margin-top: auto; font-size: 12.5px; color: var(--muted); }
 
-  /* Currently tile → the SolarWinds card in Work. */
+  /* Currently tile → SolarWinds in Experience. */
   .now { color: var(--text); text-decoration: none; transition: border-color .2s ease-out, transform .2s ease-out; }
   .now:hover { border-color: var(--accent); }
   .now:hover .now-go { transform: translateY(2px); }
@@ -277,15 +291,7 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
     setTimeout(() => { btn.dataset.tip = "Copy address"; }, 1800);
   });
 
-  // 0s-and-1s particle field behind the name: motion allowed + WebGL + first sign of a person (or 6 s idle).
+  // §0g.3: the name drawn in 0s and 1s (a small 2D canvas script; static under reduced motion).
   const hero = document.querySelector<HTMLElement>("[data-hero]");
-  function hasWebGL() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } }
-  if (hero && !reduce && hasWebGL()) {
-    const start = () => import("../scripts/particles").then((m) => m.mount(hero)).catch(() => hero.removeAttribute("data-gl"));
-    const idle = (window as any).requestIdleCallback as undefined | ((cb: () => void, o?: { timeout: number }) => void);
-    let started = false;
-    const go = () => { if (started) return; started = true; (idle ? idle(start, { timeout: 1500 }) : setTimeout(start, 50)); };
-    for (const ev of ["pointermove", "pointerdown", "touchstart", "scroll", "keydown"]) window.addEventListener(ev, go, { once: true, passive: true });
-    window.addEventListener("load", () => setTimeout(go, 6000), { once: true });
-  }
+  if (hero) import("../scripts/bits").then((m) => m.mount(hero)).catch(() => hero.removeAttribute("data-bits"));
 </script>

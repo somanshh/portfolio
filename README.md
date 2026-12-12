@@ -12,7 +12,7 @@ flowchart LR
   dist --> pdf["scripts/resume-pdf.mjs<br/>(Playwright page.pdf)"]
   pdf --> csp["scripts/csp.mjs<br/>(inline-script hashes → _headers)"]
   csp --> pages["wrangler pages deploy → somansh.pages.dev"]
-  hero["Hero: HTML name first"] -. after first interaction / 6 s idle .-> three["Three.js 0s-and-1s field"]
+  hero["Hero: HTML name first"] -. once fonts load .-> bits["2D canvas: the name in 0s and 1s"]
 ```
 
 > **Owner guide:** [`OWNER_GUIDE.md`](OWNER_GUIDE.md) explains, in plain English, how to change the site, what happens after a push, how to undo a change and where each kind of content lives. Rules for Claude sessions: [`CLAUDE.md`](CLAUDE.md).

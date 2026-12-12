@@ -22,15 +22,13 @@
     "@fontsource-variable/geist-mono": "5.3.1",
     "@fontsource/instrument-serif": "5.3.1",
     "astro": "5.18.2",
-    "simple-icons": "16.40.0",
-    "three": "0.187.0"
+    "simple-icons": "16.40.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
     "@lhci/cli": "0.16.1",
     "@playwright/test": "1.65.2",
-    "@types/three": "0.187.0",
     "sharp": "0.35.6",
     "typescript": "5.9.3",
     "vitest": "~4.1.0",
