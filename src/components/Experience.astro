@@ -33,7 +33,11 @@ const jobs = WORK.filter((w) => w.kind === "Experience");
   .story { list-style: none; margin: 0; padding: 0; display: grid; }
   .chapter { position: relative; display: grid; gap: 12px 44px; padding: 0 0 40px 28px; scroll-margin-top: 96px; border-radius: 14px; }
   .chapter:focus { outline: none; }
-  .chapter:focus-visible, .chapter:target { outline: 2px solid var(--accent); outline-offset: 10px; }
+  .chapter:focus-visible { outline: 2px solid var(--accent); outline-offset: 10px; }
+  /* Arriving from the "Currently at" tile: a short highlight that fades, instead of a permanent ring. */
+  .chapter:target { outline: 2px solid transparent; outline-offset: 10px; animation: arrive 2.2s ease-out; }
+  @keyframes arrive { 0%, 35% { outline-color: var(--accent); } 100% { outline-color: transparent; } }
+  @media (prefers-reduced-motion: reduce) { .chapter:target { animation: none; outline-color: var(--accent-soft); } }
   /* Timeline: a line through the dates, one dot per job; the current job's dot is filled. */
   .chapter::before { content: ""; position: absolute; left: 5px; top: 12px; bottom: -8px; width: 1.5px; background: var(--border); }
   .chapter:last-child::before { display: none; }
