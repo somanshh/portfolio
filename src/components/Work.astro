@@ -28,7 +28,7 @@ const indexed = groups.map((g) => ({ ...g, items: g.items.map((w) => ({ ...w, i:
               <p class="cy-glabel">{g.label}</p>
               <ol>
                 {g.items.map((w) => (
-                  <li><button type="button" class="cy-jump" data-cy-jump={w.i} aria-controls={`work-${w.id}`}><span class="cy-tick" aria-hidden="true"></span><span>{w.title}{w.id === "goapptiv-intern" ? " (intern)" : ""}</span></button></li>
+                  <li><button type="button" class="cy-jump" data-cy-jump={w.i} aria-controls={`work-${w.id}`}><span class="cy-tick" aria-hidden="true"></span><span>{w.title}{w.id === "goapptiv-intern" ? " · intern" : w.id === "goapptiv-dev" ? " · developer" : ""}</span></button></li>
                 ))}
               </ol>
             </div>
