@@ -1,0 +1,219 @@
+---
+// Screen 2 "Work" (§0f.9). Experience (newest first), then projects, as one deck of cards.
+// Desktop with motion allowed: the deck pins while you scroll past it and native scrolling moves it one card at a
+// time (scroll speed untouched; it unpins at the end). A rail with clickable labels shows progress; ↑↓ and PgUp/PgDn
+// move one card while focus is inside. Phones, reduced motion and no JS get a normal stacked list.
+import { Picture } from "astro:assets";
+import AgentArt from "./AgentArt.astro";
+import PawsArt from "./PawsArt.astro";
+import Monogram from "./Monogram.astro";
+import { WORK } from "~/config/facts";
+import homeLight from "~/assets/work/home-light.png";
+import homeDark from "~/assets/work/home-dark.png";
+const groups = [
+  { label: "Experience", items: WORK.filter((w) => w.kind === "Experience") },
+  { label: "Projects", items: WORK.filter((w) => w.kind === "Project") },
+];
+let n = 0;
+const indexed = groups.map((g) => ({ ...g, items: g.items.map((w) => ({ ...w, i: n++ })) }));
+---
+<section class="block work" aria-labelledby="work-h">
+  <div class="container wide">
+    <div class="block-head"><p class="eyebrow">work</p><h2 id="work-h">Work</h2></div>
+    <div class="cy" data-cy style={`--n:${WORK.length}`}>
+      <div class="cy-stage">
+        <nav class="cy-rail" aria-label="Jump to a card" data-cy-rail>
+          {indexed.map((g) => (
+            <div class="cy-rgroup">
+              <p class="cy-glabel">{g.label}</p>
+              <ol>
+                {g.items.map((w) => (
+                  <li><button type="button" class="cy-jump" data-cy-jump={w.i} aria-controls={`work-${w.id}`}><span class="cy-tick" aria-hidden="true"></span><span>{w.title}{w.id === "goapptiv-intern" ? " (intern)" : ""}</span></button></li>
+                ))}
+              </ol>
+            </div>
+          ))}
+          <p class="cy-count mono" aria-hidden="true"><span data-cy-now>1</span> / {WORK.length}</p>
+        </nav>
+        <div class="cy-deck">
+          {indexed.map((g) => (
+            <>
+              <h3 class="cy-h">{g.label}</h3>
+              <ol class="cy-list">
+                {g.items.map((w) => (
+                  <li class:list={["card", `k-${w.id}`, w.kind === "Project" ? "is-project" : "is-exp"]} id={`work-${w.id}`} tabindex="-1" data-card={w.i} aria-label={`${w.title}, ${w.role}`}>
+                    <div class="card-in">
+                      <div class="card-text">
+                        <p class="card-tag"><span class="tag">{w.kind}</span><span class="card-dates mono">{w.dates}</span></p>
+                        <h4 class="card-title">
+                          {"href" in w && w.href ? (
+                            <a href={w.href} target="_blank" rel="noopener" data-platform-link="card" class="card-link"><Monogram size={22} /> {w.title}<span class="arrow" aria-hidden="true">&nbsp;↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+                          ) : w.title}
+                        </h4>
+                        <p class="card-role muted">{w.role}</p>
+                        <p class="card-body">{w.body}</p>
+                        <ul class="tags" aria-label="Highlights">{w.chips.map((t) => <li class="chip">{t}</li>)}</ul>
+                      </div>
+                      <div class="card-visual">
+                        {"stat" in w && w.stat ? (
+                          <p class="stat"><span class="stat-big">{w.stat.big}</span><span class="stat-small muted">{w.stat.small}</span></p>
+                        ) : w.id === "tbop" ? (
+                          <figure class="shot">
+                            <Picture class="t-light" src={homeLight} alt="The Basics of Programming home page." widths={[480, 800]} sizes="(min-width: 1024px) 460px, 92vw" formats={["avif", "webp"]} loading="lazy" decoding="async" />
+                            <Picture class="t-dark" src={homeDark} alt="" widths={[480, 800]} sizes="(min-width: 1024px) 460px, 92vw" formats={["avif", "webp"]} loading="lazy" decoding="async" />
+                          </figure>
+                        ) : w.id === "agent" ? <AgentArt /> : <PawsArt />}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wide { max-width: 1240px; }
+  .cy-rail { display: none; }
+  .cy-h { font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); margin: 8px 0 16px; }
+  .cy-list + .cy-h { margin-top: 44px; }
+  .cy-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+  .card { border: 1px solid var(--border); border-radius: 24px; background: var(--surface); overflow: hidden; scroll-margin-top: 88px; }
+  .card:focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .card-in { display: grid; height: 100%; }
+  @media (min-width: 820px) { .card-in { grid-template-columns: 1.15fr .85fr; } }
+  .card-text { display: grid; align-content: center; gap: 10px; padding: 24px; }
+  @media (min-width: 900px) { .card-text { padding: 32px 36px; } }
+  .card-tag { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .tag { font: 600 11.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .is-project .tag { background: var(--saffron-soft); color: var(--saffron-text); }
+  .card-dates { font-size: 13px; color: var(--muted); }
+  .card-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(1.8rem, 1.4rem + 1.2vw, 2.5rem); line-height: 1.05; letter-spacing: -0.01em; }
+  .card-link { text-decoration: none; color: var(--text); display: inline-flex; align-items: center; gap: 10px; }
+  .card-link:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+  .card-link .arrow { color: var(--saffron-text); font-family: var(--sans); font-size: .6em; }
+  .card-role { font-size: 14.5px; margin-top: -4px; }
+  .card-body { color: var(--muted); max-width: 56ch; line-height: 1.6; }
+  .tags { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .card-visual { position: relative; background: var(--elevated); min-height: 180px; display: grid; place-items: center; overflow: hidden; }
+  .is-exp .card-visual { background: radial-gradient(120% 100% at 100% 0%, var(--accent-soft), transparent 65%), var(--elevated); }
+  @media (max-width: 819px) { .is-exp .card-visual { min-height: 120px; } }
+  .k-paws .card-visual :global(.paws-art) { width: 78%; height: auto; }
+  .stat { display: grid; gap: 8px; padding: 24px; text-align: center; }
+  .stat-big { font-family: var(--serif); font-size: clamp(2rem, 1.5rem + 1.6vw, 3rem); line-height: 1.05; color: var(--text); white-space: nowrap; }
+  .stat-small { font-size: 14px; }
+  .shot { margin: 20px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 18px 40px -26px rgba(0,0,0,.45); }
+  .shot :global(img) { width: 100%; height: auto; display: block; }
+  :global([data-theme="dark"]) .shot :global(.t-light), :global([data-theme="light"]) .shot :global(.t-dark) { display: none; }
+  .card-visual :global(.agent-art) { width: 100%; height: 100%; display: block; }
+  /* PAWS-FOR-U: lighter weight in the list (smaller visual, slimmer card). */
+  .k-paws .card-visual { min-height: 140px; }
+  @media (min-width: 820px) { .cy:not(.is-pinned) .k-paws .card-in { grid-template-columns: 1.6fr .4fr; } }
+  .cy:not(.is-pinned) .k-paws .card-title { font-size: clamp(1.5rem, 1.3rem + .6vw, 1.9rem); }
+
+  /* ---------- Pinned deck (JS adds .is-pinned on wide screens with motion allowed) ---------- */
+  .cy.is-pinned { --head: 68px; --stage: calc(100svh - var(--head)); --step: 60svh; height: calc((var(--n) - 1) * var(--step) + var(--stage)); }
+  .is-pinned .cy-stage { position: sticky; top: var(--head); height: var(--stage); display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 48px; align-items: center; overflow: clip; }
+  .is-pinned .cy-rail { display: grid; gap: 22px; align-self: center; }
+  .is-pinned .cy-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+  .is-pinned .cy-list { display: contents; }
+  .is-pinned .cy-deck { position: relative; height: min(500px, calc(var(--stage) - 120px)); }
+  .is-pinned .card { position: absolute; inset: 0; transition: transform .55s cubic-bezier(.2,.7,.2,1), box-shadow .3s; transform-origin: 50% 100%; box-shadow: 0 24px 48px -36px rgba(0,0,0,.35); }
+  .is-pinned .card[data-pos="0"] { z-index: 10; transform: none; }
+  /* Cards behind the front one stay rendered (so their links remain focusable) but are covered by it. */
+  .is-pinned .card[data-pos="1"] { z-index: 9; transform: translateY(16px) scale(.96); }
+  .is-pinned .card[data-pos="2"] { z-index: 8; transform: translateY(30px) scale(.92); }
+  .is-pinned .card[data-pos="far"] { z-index: 7; transform: translateY(30px) scale(.92); }
+  .is-pinned .card[data-pos="past"] { z-index: 11; transform: translateY(calc(-100% - 50svh)); }
+  .cy-glabel { font: 500 12.5px/1 var(--mono); letter-spacing: .06em; text-transform: lowercase; color: var(--muted); margin-bottom: 10px; }
+  .cy-rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .cy-jump { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 10px; cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1.3; }
+  .cy-jump:hover { color: var(--text); background: var(--elevated); }
+  .cy-jump:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .cy-tick { flex: none; width: 18px; height: 2px; border-radius: 2px; background: var(--border); transition: width .3s, background .3s; }
+  .cy-jump[aria-current="true"] { color: var(--text); font-weight: 600; }
+  .cy-jump[aria-current="true"] .cy-tick { width: 30px; background: var(--accent); }
+  .cy-count { font-size: 12.5px; color: var(--muted); padding-left: 8px; }
+</style>
+
+<script>
+  const found = document.querySelector<HTMLElement>("[data-cy]");
+  if (found) {
+    const cy: HTMLElement = found;
+    const cards = [...cy.querySelectorAll<HTMLElement>("[data-card]")];
+    const jumps = [...cy.querySelectorAll<HTMLButtonElement>("[data-cy-jump]")];
+    const now = cy.querySelector<HTMLElement>("[data-cy-now]");
+    const wide = matchMedia("(min-width: 1024px) and (min-height: 640px)");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    let active = -1, raf = 0;
+    const pinned = () => cy.classList.contains("is-pinned");
+    const step = () => parseFloat(getComputedStyle(cy).getPropertyValue("--step")) / 100 * window.innerHeight || window.innerHeight * 0.6;
+    const head = () => parseFloat(getComputedStyle(cy).getPropertyValue("--head")) || 68;
+    // Page Y at which card i is the active one.
+    const yFor = (i: number) => window.scrollY + cy.getBoundingClientRect().top - head() + i * step();
+
+    function show(i: number) {
+      if (i === active) return;
+      active = i;
+      cards.forEach((c, k) => { const d = k - i; c.dataset.pos = d < 0 ? "past" : d > 2 ? "far" : String(d); });
+      jumps.forEach((b, k) => b.setAttribute("aria-current", String(k === i)));
+      if (now) now.textContent = String(i + 1);
+    }
+    function sync() {
+      raf = 0;
+      if (!pinned()) return;
+      const p = (head() - cy.getBoundingClientRect().top) / step();
+      show(Math.max(0, Math.min(cards.length - 1, Math.round(p))));
+    }
+    function mode() {
+      const on = wide.matches && !calm.matches;
+      cy.classList.toggle("is-pinned", on);
+      active = -1;
+      if (on) sync(); else cards.forEach((c) => c.removeAttribute("data-pos"));
+    }
+    /** Bring card i into view (smoothly unless reduced motion), then focus it so its outline shows. */
+    function go(i: number, focus = false) {
+      i = Math.max(0, Math.min(cards.length - 1, i));
+      const behavior: ScrollBehavior = calm.matches ? "auto" : "smooth";
+      if (pinned()) { window.scrollTo({ top: yFor(i), behavior }); show(i); }
+      else cards[i]!.scrollIntoView({ behavior, block: "start" });
+      if (focus) cards[i]!.focus({ preventScroll: true });
+    }
+    mode();
+    wide.addEventListener("change", mode);
+    calm.addEventListener("change", mode);
+    window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+    window.addEventListener("resize", () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+    jumps.forEach((b, k) => b.addEventListener("click", () => go(k)));
+    // ↑↓ / PgUp / PgDn move one card while focus is inside. At either end the key falls through to normal scrolling.
+    cy.addEventListener("keydown", (e) => {
+      if (!pinned() || e.altKey || e.ctrlKey || e.metaKey) return;
+      const d = e.key === "ArrowDown" || e.key === "PageDown" ? 1 : e.key === "ArrowUp" || e.key === "PageUp" ? -1 : 0;
+      const next = active + d;
+      if (!d || next < 0 || next >= cards.length) return;
+      e.preventDefault();
+      go(next);
+    });
+    // Tabbing into a card's link brings that card to the front.
+    cy.addEventListener("focusin", (e) => {
+      const c = (e.target as HTMLElement).closest<HTMLElement>("[data-card]");
+      if (c && pinned() && Number(c.dataset.card) !== active) go(Number(c.dataset.card));
+    });
+    // In-page links to a card (the "Currently" tile → #work-solarwinds).
+    const fromHash = (hash: string) => cards.findIndex((c) => "#" + c.id === hash);
+    document.addEventListener("click", (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#work-"]');
+      if (!a) return;
+      const i = fromHash(a.getAttribute("href")!);
+      if (i < 0) return;
+      e.preventDefault();
+      history.replaceState(null, "", a.getAttribute("href"));
+      go(i, true);
+    });
+    if (location.hash.startsWith("#work-")) { const i = fromHash(location.hash); if (i >= 0) requestAnimationFrame(() => go(i, true)); }
+  }
+</script>

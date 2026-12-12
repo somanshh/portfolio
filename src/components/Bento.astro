@@ -1,10 +1,9 @@
 ---
 // "At a glance" first screen (SPEC §0e.6): one screen on desktop, a tidy 2-column stack on phones.
 import ProfileIcon from "./ProfileIcon.astro";
-import ThemeToggle from "./ThemeToggle.astro";
 import Mascot from "./Mascot.astro";
 import { SITE, visibleProfiles } from "~/config/site";
-import { CURRENTLY, LOCAL_TIME, POSITIONING, ROLES, TEACHING_TILE } from "~/config/facts";
+import { CURRENTLY, EDUCATION, EXPERTISE_TILE, LOCAL_TIME, POSITIONING, ROLES, TEACHING_TILE } from "~/config/facts";
 const profiles = visibleProfiles();
 const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 ---
@@ -27,12 +26,13 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
       <p class="date mono" data-date aria-hidden="true">&nbsp;</p>
     </article>
 
-    <article class="tile now">
+    <a class="tile now" href="#work-solarwinds" data-now-link>
       <p class="eyebrow">currently</p>
       <p class="big">{CURRENTLY.company}</p>
       <p class="muted">{CURRENTLY.line}</p>
-      <p class="pulse mono"><span class="dot" aria-hidden="true"></span>since Apr 2025</p>
-    </article>
+      <p class="pulse mono"><span class="dot" aria-hidden="true"></span>since Apr 2025<span class="now-go" aria-hidden="true">↓</span></p>
+      <span class="sr-only">: see the SolarWinds card in Work</span>
+    </a>
 
     <article class="tile time" data-clock data-tz={LOCAL_TIME.tz}>
       <p class="eyebrow">local time</p>
@@ -57,12 +57,27 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
       <p class="eyebrow">teaching</p>
       <p class="big">{TEACHING_TILE.stat}</p>
       <p class="teach-line">{TEACHING_TILE.line}</p>
+      <p class="teach-url mono">thebasicsofprogramming.com</p>
       <span class="mini-layers" aria-hidden="true">{["#F59E0B", "#A855F7", "#3B82F6", "#14B8A6", "#22C55E", "#EF4444", "#64748B"].map((c, i) => <span style={`--c:${c};--i:${i}`}></span>)}</span>
       <span class="teach-foot">
         <Mascot size={44} pose="wave" />
         <span class="come">Come learn<span aria-hidden="true"> ↗</span><span class="sr-only"> on {SITE.platform.name} (opens in a new tab)</span></span>
       </span>
     </a>
+
+    <article class="tile exp" aria-labelledby="exp-h">
+      <h2 id="exp-h" class="tile-h">Expertise</h2>
+      <p class="exp-lead">{EXPERTISE_TILE.lead.title}</p>
+      <ul class="exp-points">{EXPERTISE_TILE.lead.points.map((p) => <li>{p}</li>)}</ul>
+      <p class="exp-more muted">Also: {EXPERTISE_TILE.more.join(" · ")}</p>
+    </article>
+
+    <article class="tile edu" aria-labelledby="edu-h">
+      <h2 id="edu-h" class="tile-h">Education</h2>
+      <p class="edu-deg">{EDUCATION.degree}</p>
+      <p class="muted">{EDUCATION.school}</p>
+      <p class="edu-meta mono">{EDUCATION.dates} · {EDUCATION.detail}</p>
+    </article>
 
     <article class="tile contact">
       <p class="eyebrow">contact</p>
@@ -93,21 +108,16 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
       <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
     </article>
 
-    <article class="tile theme-tile">
-      <p class="eyebrow">theme</p>
-      <ThemeToggle wide />
-      <p class="muted small">Auto follows your clock: dark from <span class="nw">7 pm</span> to <span class="nw">9 am</span>.</p>
-    </article>
   </div>
 </section>
 
 <style>
   .bento-wrap { width: 100%; max-width: var(--container); margin: 0 auto; padding: 8px 20px 40px; }
   @media (min-width: 768px) { .bento-wrap { padding: 12px 32px 56px; } }
-  .bento { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "intro intro" "name name" "now time" "teach teach" "contact contact" "theme theme"; }
-  @media (min-width: 640px) and (max-width: 1023px) { .bento { grid-template-areas: "intro intro" "name name" "now time" "teach theme" "contact contact"; } }
+  .bento { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "intro intro" "name name" "now time" "teach teach" "exp exp" "edu edu" "contact contact"; }
+  @media (min-width: 640px) and (max-width: 1023px) { .bento { grid-template-areas: "intro intro" "name name" "now time" "exp exp" "edu teach" "contact contact"; } }
   @media (min-width: 1024px) {
-    .bento { gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto minmax(220px, 1fr) auto; grid-template-areas: "intro intro now time" "name name name teach" "contact contact theme teach"; min-height: clamp(600px, calc(100svh - 68px - 80px), 780px); }
+    .bento { gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto minmax(180px, 1fr) auto auto; grid-template-areas: "intro intro now time" "name name name teach" "exp exp edu teach" "contact contact contact contact"; min-height: clamp(600px, calc(100svh - 68px - 60px), 800px); }
   }
   .tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); color: var(--text); text-decoration: none; min-width: 0; }
   @media (min-width: 768px) { .tile { padding: 22px; } }
@@ -118,7 +128,8 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
   @media (min-width: 640px) { .name { min-height: 200px; } }
   .teach { grid-area: teach; }
   .contact { grid-area: contact; }
-  .theme-tile { grid-area: theme; }
+  .exp { grid-area: exp; }
+  .edu { grid-area: edu; }
   .big { font-family: var(--serif); font-size: clamp(2rem, 1.4rem + 2vw, 2.9rem); line-height: 1; letter-spacing: -0.01em; }
   .small { font-size: 14px; line-height: 1.45; }
 
@@ -155,8 +166,10 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 
   .field { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease-out; pointer-events: none; }
   .name[data-gl="on"] .field { opacity: .9; }
-  .display { position: relative; font-family: var(--serif); font-weight: 400; font-size: clamp(4.2rem, 1rem + 13vw, 11.5rem); line-height: .82; letter-spacing: -0.03em; margin-left: -0.04em; transition: color .8s ease-out; }
+  .display { position: relative; font-family: var(--serif); font-weight: 400; font-size: clamp(5.2rem, 1rem + 18vw, 11rem); line-height: .82; letter-spacing: -0.03em; margin-left: -0.04em; transition: color .8s ease-out; }
   .name[data-gl="on"] .display { color: transparent; }
+  /* §0f.9: the field settles into solid, crisp text within ~2 s; the field then fades back to a faint drift. */
+  .name[data-gl="on"][data-settled] .display { color: var(--text); transition: color .45s ease-out; }
   .name[data-gl="on"] .display::selection { color: var(--text); }
   .name-line { position: relative; font-family: var(--mono); font-size: 13px; margin-top: 10px; }
 
@@ -179,8 +192,31 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
   .tip:hover::after, .tip:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
   .contact { overflow: visible; }
 
-  .theme-tile { justify-content: space-between; }
-  @media (max-width: 1023px) { .theme-tile .small { font-size: 13px; } }
+  /* Expertise + Education tiles (§0f.9): real headings at the same size as other headings. */
+  @media (min-width: 1024px) { .display { font-size: clamp(6rem, 1rem + 9vw, 10rem); } .exp, .edu { gap: 6px; } }
+  .tile-h { font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); }
+  .exp-lead { font-weight: 600; font-size: 15.5px; }
+  .exp-points { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .exp-points li::marker { color: var(--accent); }
+  .exp-more { font-size: 13.5px; line-height: 1.5; margin-top: auto; padding-top: 4px; }
+  .edu-deg { font-weight: 600; font-size: 15.5px; line-height: 1.35; }
+  .edu .muted { font-size: 14.5px; }
+  .edu-meta { margin-top: auto; font-size: 12.5px; color: var(--muted); }
+
+  /* Currently tile → the SolarWinds card in Work. */
+  .now { color: var(--text); text-decoration: none; transition: border-color .2s ease-out, transform .2s ease-out; }
+  .now:hover { border-color: var(--accent); }
+  .now:hover .now-go { transform: translateY(2px); }
+  .now:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 22px; }
+  .now-go { margin-left: auto; color: var(--accent); font-size: 15px; transition: transform .2s ease-out; }
+
+  /* Contact: one slim strip on desktop. */
+  @media (min-width: 1024px) {
+    .contact { flex-direction: row; align-items: center; gap: 20px; padding-block: 14px; }
+    .contact .mail { flex: 1; }
+    .contact .profiles { margin: 0; padding: 0; }
+  }
+  .teach-url { font-size: 13px; color: var(--saffron-text); overflow-wrap: anywhere; }
 </style>
 
 <script>

@@ -2,36 +2,15 @@
 import Base from "~/layouts/Base.astro";
 import Header from "~/components/Header.astro";
 import Bento from "~/components/Bento.astro";
-import Story from "~/components/Story.astro";
-import Projects from "~/components/Projects.astro";
+import Work from "~/components/Work.astro";
 import Footer from "~/components/Footer.astro";
 import { SITE } from "~/config/site";
-import { EDUCATION, EXPERTISE } from "~/config/facts";
 ---
 <Base>
-  <Header themeToggle={false} />
+  <Header />
   <main id="main">
     <Bento />
-    <Story />
-    <Projects />
-
-    <section class="block" aria-labelledby="expertise">
-      <div class="container">
-        <div class="block-head"><p class="eyebrow">expertise</p><h2 id="expertise">What I work on</h2></div>
-        <ul class="skills">
-          {EXPERTISE.map((e) => (
-            <li><h3>{e.title}</h3><p class="muted">{e.line}</p></li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <section class="block slim" aria-labelledby="education">
-      <div class="container edu">
-        <h2 id="education" class="eyebrow">education</h2>
-        <p><strong>{EDUCATION.degree}</strong>, {EDUCATION.school}<span class="muted edu-meta">{EDUCATION.dates} · {EDUCATION.detail}</span></p>
-      </div>
-    </section>
+    <Work />
 
     <section class="block" aria-labelledby="contact">
       <div class="container end">
@@ -44,15 +23,6 @@ import { EDUCATION, EXPERTISE } from "~/config/facts";
   <Footer />
 </Base>
 <style>
-  .skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px 32px; }
-  @media (min-width: 640px) { .skills { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 960px) { .skills { grid-template-columns: repeat(3, 1fr); } }
-  .skills h3 { font-size: 1.02rem; }
-  .skills .muted { font-size: .95rem; margin-top: 4px; }
-  .slim { padding-block: 36px !important; }
-  .edu { display: grid; gap: 8px; }
-  .edu-meta { display: block; margin-top: 4px; }
-  @media (min-width: 820px) { .edu { grid-template-columns: 220px 1fr; align-items: baseline; gap: 40px; } }
   .end { display: grid; gap: 14px; }
   .end-h { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); line-height: 1.08; letter-spacing: -0.01em; max-width: 22ch; }
   .end-h .link { text-decoration-thickness: 2px; text-underline-offset: 6px; }

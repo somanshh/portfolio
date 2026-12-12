@@ -1,5 +1,6 @@
 /**
- * Hero signature (SPEC §8): a field of 0s and 1s that settles into the name, then drifts and leans away from the pointer.
+ * Hero signature (SPEC §8): a field of 0s and 1s that gathers into the name, then hands over to the solid <h1> text
+ * within ~2 s (§0f.9); the remaining 0s and 1s drift faintly and lean away from the pointer.
  * - One THREE.Points draw call (GPU-instanced point sprites); glyphs come from a 2-cell texture atlas.
  * - The HTML <h1> stays in the DOM (LCP, screen readers, selection); the field is decoration.
  * - Particle count is capped (lower on small screens); rendering pauses off-screen and in hidden tabs.
@@ -11,7 +12,7 @@ const VERT = /* glsl */ `
   attribute vec3 aTarget;
   attribute float aGlyph;
   attribute float aSeed;
-  uniform float uTime, uProgress, uSize, uPointerOn;
+  uniform float uTime, uProgress, uSize, uPointerOn, uSolid;
   uniform vec2 uPointer;
   varying float vGlyph;
   varying float vAlpha;
@@ -27,7 +28,7 @@ const VERT = /* glsl */ `
     float dist = length(d);
     pos.xy += uPointerOn * normalize(d + 1e-4) * 22. * smoothstep(110., 0., dist);
     vGlyph = aGlyph;
-    vAlpha = aTarget.z > .5 ? mix(.25, 1., p) : .22;
+    vAlpha = aTarget.z > .5 ? mix(.5, 1., p) * (1. - uSolid) : .34 * (1. - .4 * uSolid);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos.xy, 0., 1.);
     gl_PointSize = uSize * (aTarget.z > .5 ? 1. : .85);
   }`;
@@ -97,7 +98,7 @@ export function mount(hero: HTMLElement) {
   const camera = new OrthographicCamera(0, 1, 0, -1, -10, 10);
   const material = new ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
-    uniforms: { uTime: { value: 0 }, uProgress: { value: 0 }, uSize: { value: 8 }, uAtlas: { value: atlas() }, uColor: { value: bitsColor() }, uPointer: { value: [-9999, -9999] }, uPointerOn: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uProgress: { value: 0 }, uSize: { value: 8 }, uAtlas: { value: atlas() }, uColor: { value: bitsColor() }, uPointer: { value: [-9999, -9999] }, uPointerOn: { value: 0 }, uSolid: { value: 0 } },
   });
   let points: Points | null = null;
   let w = 0, h = 0;
@@ -107,8 +108,8 @@ export function mount(hero: HTMLElement) {
     renderer.setSize(w, h, false);
     camera.right = w; camera.bottom = -h; camera.updateProjectionMatrix();
     const small = w < 768;
-    const step = small ? 4 : Math.max(5, Math.round(parseFloat(getComputedStyle(name).fontSize) / 26));
-    const target = sampleName(hero, name, step, small ? 2200 : 6500);
+    const step = small ? 2 : 3;
+    const target = sampleName(hero, name, step, small ? 3600 : 9000);
     const ambient = small ? 160 : 520;
     const n = target.length + ambient;
     const start = new Float32Array(n * 3), tgt = new Float32Array(n * 3), glyph = new Float32Array(n), seed = new Float32Array(n);
@@ -130,18 +131,22 @@ export function mount(hero: HTMLElement) {
     points = new Points(geo, material);
     points.frustumCulled = false;
     scene.add(points);
-    material.uniforms.uSize.value = step * 1.25 * dpr;
+    material.uniforms.uSize.value = (small ? 6.5 : 8) * dpr;
   }
 
   build();
   hero.dataset.gl = "on";
   const t0 = performance.now();
   let raf = 0, visible = true;
-  const SETTLE_MS = 2200;
+  const SETTLE_MS = 1500, SOLID_MS = 450;
   function frame(now: number) {
     const t = (now - t0) / 1000;
     material.uniforms.uTime.value = t;
     material.uniforms.uProgress.value = Math.min(1, (now - t0) / SETTLE_MS);
+    // Hand over to the real <h1> text: it fades to solid while the name's particles fade out.
+    const solid = Math.max(0, Math.min(1, (now - t0 - SETTLE_MS) / SOLID_MS));
+    material.uniforms.uSolid.value = solid;
+    if (solid > 0 && !hero.hasAttribute("data-settled")) hero.setAttribute("data-settled", "");
     renderer.render(scene, camera);
     raf = requestAnimationFrame(frame);
   }

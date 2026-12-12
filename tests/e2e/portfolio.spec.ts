@@ -14,7 +14,7 @@ test("home renders without console errors, name is real HTML text", async ({ pag
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Somansh" })).toBeVisible();
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.getByText(/I build AI agents at SolarWinds/)).toBeVisible();
+  await expect(page.getByText(/I love automating things and building with AI/)).toBeVisible();
   await page.waitForTimeout(1500);
   expect(errors).toEqual([]);
 });
@@ -50,6 +50,7 @@ test("cross-links: header pill, featured card and footer point to the platform",
   await page.goto("/");
   for (const kind of ["pill", "tile", "card", "footer"]) {
     const a = page.locator(`[data-platform-link="${kind}"]`);
+    if (kind === "card") { await a.focus(); await page.waitForTimeout(900); }
     await expect(a).toHaveAttribute("href", PLATFORM);
     await expect(a).toBeVisible();
   }
@@ -151,31 +152,122 @@ test.describe("§0e.6 portfolio", () => {
     const bento = page.locator(".bento");
     const box = (await bento.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(900);
-    for (const t of ["currently", "local time", "teaching", "contact", "theme"]) await expect(bento.getByText(t, { exact: true })).toBeVisible();
+    for (const t of ["currently", "local time", "teaching", "contact"]) await expect(bento.getByText(t, { exact: true })).toBeVisible();
+    for (const h of ["Expertise", "Education"]) await expect(bento.getByRole("heading", { level: 2, name: h })).toBeVisible();
     await expect(page.locator("[data-time]")).toHaveText(/^\d{1,2}:\d{2} (AM|PM)$/);
     await expect(page.locator("[data-bit]")).toHaveCount(1);
+    await expect(page.locator(".site-header .theme")).toBeVisible();
   });
-  test("experience reads as three chapters, then projects with TBOP first; no student projects", async ({ page }) => {
+});
+
+test.describe("§0f.9 portfolio", () => {
+  test("content: automation first, education without rank, freelancer role, teaching URL visible", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".chapter")).toHaveCount(3);
-    const titles = await page.locator(".project h3").allTextContents();
-    expect(titles[0]).toContain("The Basics of Programming");
-    expect(titles[1]).toContain("AI Documentation Agent");
-    expect(titles).toHaveLength(2);
+    const exp = page.locator(".tile.exp");
+    await expect(exp.locator(".exp-lead")).toHaveText("Automation & developer productivity");
+    await expect(exp).toContainText("weeks of manual work into minutes");
+    await expect(exp).toContainText("2.5 hours to under a minute");
+    await expect(page.locator(".tile.edu")).toContainText("CGPA 9.59/10");
     for (const path of ["/", "/resume/"]) {
       await page.goto(path);
-      const html = await page.content();
-      expect(html, path).not.toMatch(/TRAFFIC-GAME|PAWS-FOR-U/i);
+      expect(await page.content(), path).not.toMatch(/top 10%|builder/i);
     }
-  });
-  test("project screenshots follow the theme", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("somansh-theme", "dark"));
     await page.goto("/");
-    const shot = page.locator(".shot.main");
-    await shot.scrollIntoViewIfNeeded();
-    await expect(shot.locator("picture.t-dark img, .t-dark img, img.t-dark").first()).toBeVisible();
-    await expect(shot.locator("picture.t-light img, .t-light img, img.t-light").first()).toBeHidden();
+    await expect(page.locator(".iam .sr-only")).toContainText("freelancer");
+    await expect(page.locator(".tile.teach")).toContainText("thebasicsofprogramming.com");
   });
+
+  test("section headings are as large as other headings", async ({ page }) => {
+    await page.goto("/");
+    const size = (sel: string) => page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    const ref = await size("#work-h");
+    for (const sel of ["#exp-h", "#edu-h"]) expect(await size(sel), sel).toBeGreaterThanOrEqual(ref * 0.7);
+    expect(await size("#exp-h")).toBeGreaterThanOrEqual(20);
+  });
+
+  test("work: experience newest first, then three projects; PAWS-FOR-U also in the résumé", async ({ page }) => {
+    await page.goto("/");
+    const titles = (await page.locator("[data-card] .card-title").allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
+    expect(titles.map((t) => t.replace(/ ↗.*$/, "").replace(/\s*\(opens.*$/, ""))).toEqual(["SolarWinds", "GoApptiv", "GoApptiv", "The Basics of Programming", "AI Documentation Agent", "PAWS-FOR-U"]);
+    const tags = await page.locator("[data-card] .tag").allTextContents();
+    expect(tags).toEqual(["Experience", "Experience", "Experience", "Project", "Project", "Project"]);
+    for (const c of await page.locator("[data-card]").all()) {
+      const chips = await c.locator(".chip").count();
+      expect(chips).toBeGreaterThanOrEqual(2); expect(chips).toBeLessThanOrEqual(3);
+      const body = (await c.locator(".card-body").textContent())!;
+      const sentences = body.split(/(?<=[.!?])\s+/).filter(Boolean).length;
+      expect(sentences).toBeGreaterThanOrEqual(2); expect(sentences).toBeLessThanOrEqual(3);
+    }
+    await page.goto("/resume/");
+    await expect(page.getByText("PAWS-FOR-U")).toBeVisible();
+  });
+
+  test("desktop: the deck pins and follows native scroll; rail labels and keys move one card; it never traps", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop");
+    await page.goto("/");
+    const cy = page.locator("[data-cy]");
+    await expect(cy).toHaveClass(/is-pinned/);
+    const top = await cy.evaluate((e) => e.getBoundingClientRect().top + scrollY);
+    const step = await page.evaluate(() => innerHeight * 0.6);
+    await page.evaluate((y) => scrollTo(0, y), top - 68 + step * 2);
+    await expect(page.locator('[data-card="2"]')).toHaveAttribute("data-pos", "0");
+    await expect(page.locator('[data-cy-jump="2"]')).toHaveAttribute("aria-current", "true");
+    await page.locator('[data-cy-jump="4"]').click();
+    await expect(page.locator('[data-card="4"]')).toHaveAttribute("data-pos", "0");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top - 68 + step * 3.5);
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator('[data-card="5"]')).toHaveAttribute("data-pos", "0");
+    await page.keyboard.press("PageUp");
+    await expect(page.locator('[data-card="4"]')).toHaveAttribute("data-pos", "0");
+    // At the last card, ↓ falls through to normal scrolling (no trap).
+    await page.locator('[data-cy-jump="5"]').click();
+    await page.waitForTimeout(900);
+    const y0 = await page.evaluate(() => scrollY);
+    await page.keyboard.press("PageDown");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y0 + 100);
+    const cyBottom = await cy.evaluate((e) => e.getBoundingClientRect().bottom);
+    expect(cyBottom).toBeLessThan(900 + step);
+  });
+
+  test("Currently tile goes to the SolarWinds card and focuses it", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("[data-now-link]").click();
+    const card = page.locator("#work-solarwinds");
+    await expect(card).toBeFocused();
+    await expect(card).toBeInViewport();
+    await expect(card.locator(".card-in")).toBeVisible();
+  });
+
+  test("phones and reduced motion get a plain stacked list", async ({ browser, page }, info) => {
+    if (info.project.name !== "desktop") {
+      await page.goto("/");
+      await expect(page.locator("[data-cy]")).not.toHaveClass(/is-pinned/);
+      await expect(page.locator("[data-cy-rail]")).toBeHidden();
+      return;
+    }
+    const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+    const p = await ctx.newPage();
+    await p.goto("/");
+    await expect(p.locator("[data-cy]")).not.toHaveClass(/is-pinned/);
+    for (const c of await p.locator("[data-card] .card-in").all()) await expect(c).toBeVisible();
+    await ctx.close();
+  });
+
+  test("the 0s and 1s settle into solid, readable text within ~2 s", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium");
+    await page.goto("/");
+    await page.mouse.move(400, 300);
+    const hero = page.locator("[data-hero]");
+    await expect(hero).toHaveAttribute("data-gl", "on", { timeout: 10_000 });
+    const t0 = Date.now();
+    await expect(hero).toHaveAttribute("data-settled", "", { timeout: 2500 });
+    await page.waitForTimeout(600);
+    expect(Date.now() - t0).toBeLessThan(3200);
+    const color = await page.locator("[data-name]").evaluate((e) => getComputedStyle(e).color);
+    expect(color).not.toMatch(/rgba\(.*, 0\)|transparent/);
+    await expect(page.getByRole("heading", { level: 1, name: "Somansh" })).toBeVisible();
+  });
+
   test("reduced motion: role word does not rotate", async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: "reduce" });
     const page = await ctx.newPage();

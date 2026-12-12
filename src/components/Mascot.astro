@@ -51,7 +51,7 @@ const { size = 64, pose = "idle", class: cls = "" } = Astro.props;
   @keyframes bit-wave { from { transform: rotate(-120deg); } to { transform: rotate(-160deg); } }
 </style>
 <script>
-  // Pause off-screen / hidden-tab; wave once on first view.
+  // Pause off-screen / hidden-tab; wave on first view, then now and then while idle.
   const bits = [...document.querySelectorAll<HTMLElement>("[data-bit]")];
   if (bits.length) {
     const visible = new Set<HTMLElement>();
@@ -72,5 +72,15 @@ const { size = 64, pose = "idle", class: cls = "" } = Astro.props;
     });
     bits.forEach((b) => io.observe(b));
     document.addEventListener("visibilitychange", sync);
+    // An occasional idle wave while on screen (§0f.9); none under reduced motion.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setInterval(() => {
+        for (const b of bits) {
+          if (!b.classList.contains("bit-wave") || !b.dataset.waved || b.hasAttribute("data-paused") || b.classList.contains("is-waving")) continue;
+          b.classList.remove("is-rested"); b.classList.add("is-waving");
+          setTimeout(() => { b.classList.remove("is-waving"); b.classList.add("is-rested"); }, 2200);
+        }
+      }, 12000);
+    }
   }
 </script>
