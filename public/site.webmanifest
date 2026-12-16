@@ -1,0 +1,14 @@
+{
+  "name": "Somansh",
+  "short_name": "Somansh",
+  "description": "Software engineer at SolarWinds. I automate things with AI and teach programming from the basics up.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f4f3ef",
+  "theme_color": "#f4f3ef",
+  "icons": [
+    { "src": "/favicon-32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
