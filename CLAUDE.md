@@ -4,7 +4,7 @@ This is the owner's live portfolio (somansh.pages.dev, Astro static site on Clou
 
 ## Never
 - Commit or print secrets (`.env*`, `*.local.*` stay untracked). Run `scripts/secret-scan.sh` before every push.
-- Add personal details: phone numbers, addresses, date of birth, personal Gmail, family, health, recommenders, application IDs or life story. Present the owner through work and teaching only. Public email: `learn@thebasicsofprogramming.com`.
+- Add personal details: phone numbers, addresses, date of birth, any other personal email, family, health, recommenders, application IDs or life story. Present the owner through work and teaching only. Portfolio email: `somanshsachu@gmail.com` (the owner's explicit choice, §0h; never in hidden form fields or logs). The platform keeps `learn@thebasicsofprogramming.com`.
 - Invent facts, numbers, clients, logos or awards. Every fact is in `src/config/facts.ts`. Company descriptions use only public facts from the company's official website.
 - Describe confidential internals of employers' products or show internal screens.
 - Link the owner's GitHub profile (hidden by owner).

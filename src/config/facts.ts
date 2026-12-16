@@ -40,32 +40,32 @@ export const EXPERTISE_TILE = {
 export const ROLES = ["software engineer", "educator", "mentor", "freelancer"] as const;
 export const POSITIONING = "I love automating things and building with AI. I also help people understand programming from the basics, right down to what happens behind the scenes.";
 export const CURRENTLY = { company: "SolarWinds", line: "Software engineer · AI agents & automation" } as const;
-export const TEACHING_TILE = { stat: "50+", line: "students in several countries, since 2023" } as const;
+export const TEACHING_TILE = { stat: "50+", line: "students in several countries, since 2023", phone: "Check out my platform for making programming simple" } as const;
 export const LOCAL_TIME = { city: "Bengaluru", tz: "Asia/Kolkata" } as const;
 
 
 /**
  * Screen 2 "Work" (§0f.9): experience first, newest first, then projects.
- * Each card: tag, title, dates, 2–3 plain sentences, 2–3 chips. Company lines use only public facts (DECISIONS.md).
+ * Experience (§0h): a chapter title per role, journey-first text, metrics as chips. Projects: kicker, title, story, chips. Company lines use only public facts (DECISIONS.md).
  */
 export const WORK = [
   {
     id: "solarwinds", kind: "Experience", title: "SolarWinds", role: "Associate Software Engineer · Bengaluru", dates: "Apr 2025 – present",
-    body: "SolarWinds builds observability, database and IT service management software used by 300,000+ customers in 190+ countries. I build AI agents, work across the whole development cycle and mentor interns. My documentation workflow with AI agents turned weeks of manual work into minutes.",
-    chips: ["AI agents", "CTO Appreciation Award 2026", "Mentoring"],
-    stat: { big: "weeks → minutes", small: "documentation work, with AI agents" },
+    headline: "Building at scale",
+    body: "Moving from a pharma-tech start-up to a US-based global software company was a big step, and it showed me how a large engineering organisation really works. SolarWinds makes IT observability and management software used by businesses around the world. My work goes beyond AI agents: I develop product features, help shape an AI-assisted development workflow, and built a documentation workflow that turned weeks of work into minutes. I share what I learn through tech talks and mentor interns, and it has helped me grow, as an engineer and as a person.",
+    chips: ["AI agents", "Weeks → minutes", "CTO Appreciation Award 2026", "Tech talks"],
   },
   {
     id: "goapptiv-dev", kind: "Experience", title: "GoApptiv", role: "Junior Software Developer · Mumbai", dates: "Jul 2024 – Feb 2025",
-    body: "A full-time role with real ownership: I was accountable for what I shipped and worked closely with other teams. I automated a finance report step from 2.5 hours to under a minute, saving 100+ hours a month. I also fixed load-balancing bottlenecks with a pub-sub design.",
-    chips: ["Automation", "100+ hours saved a month", "Pub-sub"],
-    stat: { big: "2.5 h → < 1 min", small: "one finance report step" },
+    headline: "Owning the work",
+    body: "Going full time brought harder problems and real ownership: I was accountable for what I shipped and worked closely with other teams. GoApptiv's products help people across India get primary healthcare and quality medicines. I automated a finance report step from 2.5 hours to under a minute, saving 100+ hours a month, and fixed load-balancing bottlenecks with a pub-sub design.",
+    chips: ["Automation", "2.5 h → < 1 min", "100+ hours saved a month", "Pub-sub"],
   },
   {
     id: "goapptiv-intern", kind: "Experience", title: "GoApptiv", role: "Software Development Intern · Mumbai", dates: "Dec 2023 – Jun 2024",
-    body: "GoApptiv is a healthcare technology company working to improve access to primary healthcare and quality medicines across India. I built an invoice-processing system that cleared a backlog of 20,000+ invoices and cut manual checks by 70%.",
-    chips: ["Backend", "70% fewer manual checks"],
-    stat: { big: "20,000+", small: "invoices cleared from the backlog" },
+    headline: "Where it started",
+    body: "My career began here, with hands-on backend work that showed me how real apps work behind the screen. GoApptiv is a healthcare technology start-up working to improve access to primary healthcare and quality medicines across India. I built an automated invoice-processing system that cleared a backlog of 20,000+ invoices and cut manual checks by 70%.",
+    chips: ["Backend", "20,000+ invoices cleared", "70% fewer manual checks"],
   },
   {
     id: "tbop", kind: "Project", title: "The Basics of Programming", role: "Founder · live", dates: "2023 – present", href: "https://thebasicsofprogramming.com",
@@ -78,7 +78,7 @@ export const WORK = [
     chips: ["LLM agents", "Tool integration", "Team lead"],
   },
   {
-    id: "paws", kind: "Project", title: "PAWS-FOR-U", role: "Student project", dates: "College",
+    id: "paws", kind: "Project", title: "PAWS-FOR-U", role: "Student project · live", dates: "College", href: "https://paws-for-u.vercel.app/",
     body: "A pet-adoption platform with secure sign-in using JWT authentication. I built it with React on the front end and Node.js, Express and MongoDB behind it.",
     chips: ["React", "Node.js + Express", "MongoDB · JWT"],
   },

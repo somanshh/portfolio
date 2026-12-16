@@ -8,7 +8,8 @@ export const SITE = {
   title: "Somansh: Software Engineer & Educator",
   description:
     "Software engineer at SolarWinds. I automate things with AI and teach programming from the basics up.",
-  email: "learn@thebasicsofprogramming.com",
+  /** §0h: the owner chose this address for the portfolio only (the platform keeps learn@). */
+  email: "somanshsachu@gmail.com",
   /** The platform (SPEC §6.2b). The saffron accent appears only on links to it. */
   platform: { name: "The Basics of Programming", url: "https://thebasicsofprogramming.com" },
   resumePdf: "/somansh-resume.pdf",

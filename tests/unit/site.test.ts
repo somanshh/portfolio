@@ -16,8 +16,8 @@ describe("profiles", () => {
     const more = { ...PROFILES, leetcode: { label: "LeetCode", url: "https://leetcode.com/u/example" } };
     expect(visibleProfiles(more).map((p) => p.key)).toContain("leetcode");
   });
-  it("uses only the public contact email", () => {
-    expect(SITE.email).toBe("learn@thebasicsofprogramming.com");
+  it("uses the owner-chosen portfolio email (§0h)", () => {
+    expect(SITE.email).toBe("somanshsachu@gmail.com");
   });
 });
 
