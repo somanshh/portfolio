@@ -16,7 +16,7 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
           <source type="image/webp" srcset="/images/somansh-192.webp 1x, /images/somansh-384.webp 2x" />
           <img class="avatar" src="/images/somansh-192.jpg" width="44" height="44" alt="Somansh" decoding="async" />
         </picture>
-        <p class="who-line"><strong>Somansh</strong><span class="muted">Software Engineer · Educator</span></p>
+        <div class="who-line"><strong class="desk-only">Somansh</strong><h1 class="who-name phone-only">Somansh</h1><span class="muted">Software Engineer · Educator</span></div>
       </div>
       <p class="iam">
         <span class="sr-only">I'm a {ROLES.slice(0, -1).join(", ")} and {ROLES.at(-1)}.</span>
@@ -118,13 +118,15 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
   .bento { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "intro intro" "name name" "now now" "teach teach" "exp exp" "edu edu" "contact contact"; }
   /* §0h phones: no clock tile; the teaching tile points to the platform instead of showing the stats. */
   .phone-only { display: none; }
+  /* §0i.8 phones: no name tile either; the intro tile's "Somansh" becomes the page heading instead. */
   @media (max-width: 767px) {
-    .tile.time { display: none !important; }
+    .tile.time, .tile.name { display: none !important; }
+    .bento { grid-template-areas: "intro intro" "now now" "teach teach" "exp exp" "edu edu" "contact contact"; }
     .desk-only { display: none; }
     .phone-only { display: block; }
   }
   .teach-pitch { font-size: clamp(1.25rem, 1.1rem + .8vw, 1.5rem); line-height: 1.3; font-weight: 550; letter-spacing: -0.01em; }
-  @media (min-width: 640px) and (max-width: 767px) { .bento { grid-template-areas: "intro intro" "name name" "now now" "exp exp" "edu teach" "contact contact"; } }
+  @media (min-width: 640px) and (max-width: 767px) { .bento { grid-template-areas: "intro intro" "now now" "exp exp" "edu teach" "contact contact"; } }
   @media (min-width: 768px) and (max-width: 1023px) { .bento { grid-template-areas: "intro intro" "name name" "now now" "time time" "exp exp" "edu teach" "contact contact"; } }
   /* §0g.5: below 1024 px the clock is a slim strip under "currently at", so neither tile is cramped. */
   @media (max-width: 1023px) {
@@ -154,6 +156,7 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
   .who { display: flex; align-items: center; gap: 12px; }
   .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; border: 1px solid var(--border); background: var(--elevated); }
   .who-line { display: grid; line-height: 1.3; font-size: 15px; }
+  .who-name { font: inherit; font-weight: 700; margin: 0; letter-spacing: normal; }
   .iam { margin-top: auto; padding-top: 12px; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem); letter-spacing: -0.02em; font-weight: 550; line-height: 1.2; }
   .role-slot { display: inline-block; vertical-align: bottom; overflow: hidden; height: 1.2em; }
   .role { display: inline-block; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.12em; color: var(--accent); transition: transform .35s ease-out; }
@@ -310,7 +313,8 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
   // 0s-and-1s particle field behind the name: motion allowed + WebGL + first sign of a person (or 6 s idle).
   const hero = document.querySelector<HTMLElement>("[data-hero]");
   function hasWebGL() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } }
-  if (hero && !reduce && hasWebGL()) {
+  // §0i.8: phones hide the name tile, so they skip the particle field entirely.
+  if (hero && !reduce && matchMedia("(min-width: 768px)").matches && hasWebGL()) {
     const start = () => import("../scripts/particles").then((m) => m.mount(hero)).catch(() => hero.removeAttribute("data-gl"));
     const idle = (window as any).requestIdleCallback as undefined | ((cb: () => void, o?: { timeout: number }) => void);
     let started = false;

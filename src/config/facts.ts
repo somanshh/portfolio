@@ -52,19 +52,19 @@ export const WORK = [
   {
     id: "solarwinds", kind: "Experience", title: "SolarWinds", role: "Associate Software Engineer · Bengaluru", dates: "Apr 2025 – present",
     headline: "Building at scale",
-    body: "Moving from a pharma-tech start-up to a US-based global software company was a big step, and it showed me how a large engineering organisation really works. SolarWinds makes IT observability and management software used by businesses around the world. My work goes beyond AI agents: I develop product features, help shape an AI-assisted development workflow, and built a documentation workflow that turned weeks of work into minutes. I share what I learn through tech talks and mentor interns, and it has helped me grow, as an engineer and as a person.",
-    chips: ["AI agents", "Weeks → minutes", "CTO Appreciation Award 2026", "Tech talks"],
+    body: "Moving from a pharma-tech start-up to SolarWinds, a US-based company whose IT monitoring and observability software is used by businesses worldwide, meant building at a much larger scale. I own backend features end to end, from APIs and data pipelines to support for new platforms, and I led a team of five to build an AI documentation agent that turned two-week documentation sprints into minutes. It is now used across the company and earned the CTO Appreciation Award.",
+    chips: ["AI agents", "Weeks → minutes", "CTO Appreciation Award 2026"],
   },
   {
     id: "goapptiv-dev", kind: "Experience", title: "GoApptiv", role: "Junior Software Developer · Mumbai", dates: "Jul 2024 – Feb 2025",
     headline: "Owning the work",
-    body: "Going full time brought harder problems and real ownership: I was accountable for what I shipped and worked closely with other teams. GoApptiv's products help people across India get primary healthcare and quality medicines. I automated a finance report step from 2.5 hours to under a minute, saving 100+ hours a month, and fixed load-balancing bottlenecks with a pub-sub design.",
+    body: "At GoApptiv, a pharma-tech start-up, I worked on ChannelPay, an app that lets pharmacists and retailers across India order medicines and earn rewards. I automated a finance report from 2.5 hours to under a minute, saving 100+ hours a month, and removed a load-balancing bottleneck with a pub-sub design.",
     chips: ["Automation", "2.5 h → < 1 min", "100+ hours saved a month", "Pub-sub"],
   },
   {
     id: "goapptiv-intern", kind: "Experience", title: "GoApptiv", role: "Software Development Intern · Mumbai", dates: "Dec 2023 – Jun 2024",
     headline: "Where it started",
-    body: "My career began here, with hands-on backend work that showed me how real apps work behind the screen. GoApptiv is a healthcare technology start-up working to improve access to primary healthcare and quality medicines across India. I built an automated invoice-processing system that cleared a backlog of 20,000+ invoices and cut manual checks by 70%.",
+    body: "I joined GoApptiv as an intern and built an automated invoice-processing system that cleared a backlog of 20,000+ invoices and cut manual checks by 70%. That led to a full-time role.",
     chips: ["Backend", "20,000+ invoices cleared", "70% fewer manual checks"],
   },
   {

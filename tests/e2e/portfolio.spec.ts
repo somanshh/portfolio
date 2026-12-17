@@ -13,7 +13,7 @@ test("home renders without console errors, name is real HTML text", async ({ pag
   const errors = watchErrors(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Somansh" })).toBeVisible();
-  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1:visible")).toHaveCount(1);
   await expect(page.getByText(/I love automating things and building with AI/)).toBeVisible();
   await page.waitForTimeout(1500);
   expect(errors).toEqual([]);
@@ -79,6 +79,7 @@ test("Auto follows the clock", async ({ page }) => {
 
 // §0h: the original 0s-and-1s particle name (Release 2), restored; phones get a denser, readable version.
 test("name tile: 0s and 1s settle into the name; it stays a real heading", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "phones have no name tile (§0i.8)");
   const errors = watchErrors(page);
   await page.goto("/");
   const hero = page.locator("[data-hero]");
@@ -268,6 +269,23 @@ test.describe("§0f.9 portfolio", () => {
     expect(top).toBeGreaterThanOrEqual(68);
     expect(top).toBeLessThan(160);
     expect(await now.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe("none");
+  });
+
+  test("phones: no name tile; Somansh is the heading in the intro tile, on the first screen (§0i.8)", async ({ page }, info) => {
+    test.skip(info.project.name !== "mobile");
+    await page.goto("/");
+    await expect(page.locator(".tile.name")).toBeHidden();
+    const h1 = page.locator(".tile.intro").getByRole("heading", { level: 1, name: "Somansh" });
+    await expect(h1).toBeVisible();
+    expect((await h1.boundingBox())!.y).toBeLessThan(page.viewportSize()!.height);
+    await expect(page.locator("[data-hero]")).not.toHaveAttribute("data-gl", "on");
+  });
+
+  test("desktop: the name tile stays (§0i.8)", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop");
+    await page.goto("/");
+    await expect(page.locator(".tile.name [data-name]")).toBeVisible();
+    await expect(page.locator(".tile.intro h1")).toBeHidden();
   });
 
   test("phones: no clock tile; the teaching tile points to the platform instead of the stats", async ({ page }, info) => {
