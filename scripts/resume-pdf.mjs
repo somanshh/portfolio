@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { copyFileSync, existsSync } from "node:fs";
 
 const port = 4399;
-const server = spawn("npx", ["astro", "preview", "--port", String(port)], { stdio: "ignore" });
+const server = spawn("npx", ["astro", "preview", "--port", String(port), "--ignore-lock"], { stdio: "ignore", detached: true });
 try {
   for (let i = 0; i < 60; i++) {
     try { if ((await fetch(`http://localhost:${port}/resume/`)).ok) break; } catch {}
@@ -21,5 +21,5 @@ try {
   if (existsSync("dist")) copyFileSync("public/somansh-resume.pdf", "dist/somansh-resume.pdf");
   console.log("resume pdf written");
 } finally {
-  server.kill();
+  process.kill(-server.pid); // the whole group: npx and the preview server it started
 }
