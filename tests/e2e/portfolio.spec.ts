@@ -216,13 +216,18 @@ test.describe("§0f.9 portfolio", () => {
   test("experience timeline newest first, with chapter titles; metrics stay as chips", async ({ page }) => {
     await page.goto("/");
     const chapters = page.locator(".story .chapter");
-    await expect(chapters.locator(".co")).toHaveText(["SolarWinds", "GoApptiv", "GoApptiv"]);
+    await expect(chapters.locator(".co")).toHaveText(["SolarWinds", "GoApptiv Healthcare Ltd.", "GoApptiv Healthcare Ltd."]);
     await expect(chapters.locator(".stat-big")).toHaveText(["Building at scale", "Owning the work", "Where it started"]);
-    await expect(chapters.locator(".role")).toHaveText(["Associate Software Engineer", "Junior Software Developer", "Software Development Intern"]);
+    await expect(chapters.locator(".role")).toHaveText(["Software Engineer", "Junior Software Developer", "Software Development Intern"]);
     await expect(chapters.locator(".dates")).toHaveText([/Apr 2025/, /Jul 2024/, /Dec 2023/]);
-    await expect(chapters.nth(0)).toContainText("CTO Appreciation Award 2026");
-    await expect(chapters.nth(1)).toContainText("2.5 h → < 1 min");
-    await expect(chapters.nth(2)).toContainText("20,000+ invoices cleared");
+    // §0j.7: chips per chapter; no award chip in the experience text.
+    for (const [i, chips] of [["C#", "Python", "AI agents"], ["Microservices", "Pub-sub", "Google Cloud"], ["Laravel", "APIs", "Automation"]].entries()) {
+      for (const c of chips) await expect(chapters.nth(i)).toContainText(c);
+    }
+    await expect(page.locator(".story")).not.toContainText("CTO Appreciation");
+    await expect(page.locator(".story")).not.toContainText("20,000");
+    await expect(chapters.nth(2).locator(".body")).toContainText("2.5 hours to under a minute");
+    await expect(chapters.nth(1).locator(".body")).toContainText("part of the team that automated invoice processing");
     // Journey first: the SolarWinds text opens with the move, not a company intro.
     await expect(chapters.nth(0).locator(".body")).toHaveText(/^Moving from a pharma-tech start-up/);
     const font = await chapters.nth(0).locator(".co").evaluate((e) => getComputedStyle(e).fontFamily);

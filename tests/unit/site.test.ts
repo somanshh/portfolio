@@ -28,7 +28,9 @@ describe("facts", () => {
     expect(text).not.toMatch(/github\.com/i);
   });
   it("keep the approved numbers", () => {
-    for (const s of ["50+", "9.59", "20,000+", "70%", "2.5 hours", "100+ hours"]) expect(text).toContain(s);
+    for (const s of ["50+", "9.59", "2.5 hours", "100+ hours"]) expect(text).toContain(s);
+    // §0j.7: the invoice work was a team effort; its numbers stay off the sites.
+    expect(text).not.toMatch(/20,000|70%/);
   });
 });
 

@@ -50,22 +50,22 @@ export const LOCAL_TIME = { city: "Bengaluru", tz: "Asia/Kolkata" } as const;
  */
 export const WORK = [
   {
-    id: "solarwinds", kind: "Experience", title: "SolarWinds", role: "Associate Software Engineer · Bengaluru", dates: "Apr 2025 – present",
+    id: "solarwinds", kind: "Experience", title: "SolarWinds", role: "Software Engineer · Bengaluru", dates: "Apr 2025 – present",
     headline: "Building at scale",
-    body: "Moving from a pharma-tech start-up to SolarWinds, a US-based company whose IT monitoring and observability software is used by businesses worldwide, meant building at a much larger scale. I own backend features end to end, from APIs and data pipelines to support for new platforms, and I led a team of five to build an AI documentation agent that turned two-week documentation sprints into minutes. It is now used across the company and earned the CTO Appreciation Award.",
-    chips: ["AI agents", "Weeks → minutes", "CTO Appreciation Award 2026"],
+    body: "Moving from a pharma-tech start-up to SolarWinds, a US-based company whose IT monitoring and observability software is used by businesses worldwide, showed me how engineering works at a much larger scale. Every day has been a chance to learn: writing production code in C# and Python, thinking about architecture, and seeing how large products are designed, tested and shipped. Along the way, my interest in AI agents kept growing. I built a documentation workflow with AI agents that turned weeks of manual work into minutes, and I now enjoy creating agents that take repetitive work off people's plates.",
+    chips: ["C#", "Python", "AI agents"],
   },
   {
-    id: "goapptiv-dev", kind: "Experience", title: "GoApptiv", role: "Junior Software Developer · Mumbai", dates: "Jul 2024 – Feb 2025",
+    id: "goapptiv-dev", kind: "Experience", title: "GoApptiv Healthcare Ltd.", role: "Junior Software Developer · Mumbai", dates: "Jul 2024 – Feb 2025",
     headline: "Owning the work",
-    body: "At GoApptiv, a pharma-tech start-up, I worked on ChannelPay, an app that lets pharmacists and retailers across India order medicines and earn rewards. I automated a finance report from 2.5 hours to under a minute, saving 100+ hours a month, and removed a load-balancing bottleneck with a pub-sub design.",
-    chips: ["Automation", "2.5 h → < 1 min", "100+ hours saved a month", "Pub-sub"],
+    body: "As a full-time developer, I learned to work with MVC architecture and microservices, across different modules and services, collaborating with several teams. I worked with pub-sub messaging, DevOps practices and Google Cloud, including BigQuery, and was part of the team that automated invoice processing. Most of all, I learned to take ownership: pick up work proactively and see it through.",
+    chips: ["Microservices", "Pub-sub", "Google Cloud"],
   },
   {
-    id: "goapptiv-intern", kind: "Experience", title: "GoApptiv", role: "Software Development Intern · Mumbai", dates: "Dec 2023 – Jun 2024",
+    id: "goapptiv-intern", kind: "Experience", title: "GoApptiv Healthcare Ltd.", role: "Software Development Intern · Mumbai", dates: "Dec 2023 – Jun 2024",
     headline: "Where it started",
-    body: "I joined GoApptiv as an intern and built an automated invoice-processing system that cleared a backlog of 20,000+ invoices and cut manual checks by 70%. That led to a full-time role.",
-    chips: ["Backend", "20,000+ invoices cleared", "70% fewer manual checks"],
+    body: "I joined GoApptiv as an SDE intern and started by learning Laravel, a PHP framework, and how it works behind the scenes. I built APIs for ChannelPay, an app that helps pharmacists and retailers across India order medicines and earn rewards. I also built a tool that automated a finance report from about 2.5 hours to under a minute, saving the finance team 100+ hours of manual work every month. It was a great first look at how a product start-up works.",
+    chips: ["Laravel", "APIs", "Automation"],
   },
   {
     id: "tbop", kind: "Project", title: "The Basics of Programming", role: "Founder · live", dates: "2023 – present", href: "https://thebasicsofprogramming.com",
