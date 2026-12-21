@@ -3,9 +3,8 @@
 import ProfileIcon from "./ProfileIcon.astro";
 import Mascot from "./Mascot.astro";
 import { SITE, visibleProfiles } from "~/config/site";
-import { CURRENTLY, EDUCATION, EXPERTISE_TILE, LOCAL_TIME, POSITIONING, ROLES, TEACHING_TILE } from "~/config/facts";
+import { CURRENTLY, EDUCATION, EXPERTISE_TILE, POSITIONING, ROLES, TEACHING_TILE } from "~/config/facts";
 const profiles = visibleProfiles();
-const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 ---
 <section class="bento-wrap" aria-label="At a glance">
   <div class="bento">
@@ -23,7 +22,6 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
         <span aria-hidden="true">I'm a <span class="role-slot"><span class="role" data-role>{ROLES[0]}</span></span></span>
       </p>
       <p class="pos">{POSITIONING}</p>
-      <p class="date mono" data-date aria-hidden="true">&nbsp;</p>
     </article>
 
     <a class="tile now" href="#experience-h" data-now-link>
@@ -33,19 +31,6 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
       <p class="pulse mono"><span class="dot" aria-hidden="true"></span>since Apr 2025<span class="now-go" aria-hidden="true">↓</span></p>
       <span class="sr-only">: see Work experience</span>
     </a>
-
-    <article class="tile time" data-clock data-tz={LOCAL_TIME.tz}>
-      <p class="eyebrow">local time</p>
-      <svg class="clock" viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="46" class="face" />
-        {ticks.map((a) => <line x1="50" y1="8" x2="50" y2={a % 90 === 0 ? 16 : 13} transform={`rotate(${a} 50 50)`} class="tick" />)}
-        <line x1="50" y1="50" x2="50" y2="28" class="hand h" data-h />
-        <line x1="50" y1="50" x2="50" y2="17" class="hand m" data-m />
-        <line x1="50" y1="56" x2="50" y2="14" class="hand s" data-s />
-        <circle cx="50" cy="50" r="3" class="pin" />
-      </svg>
-      <p class="clock-text"><span>{LOCAL_TIME.city}</span><span class="sep" aria-hidden="true"> · </span><time class="mono" data-time>--:--</time></p>
-    </article>
 
     <article class="tile name" data-hero>
       <canvas class="field" data-field aria-hidden="true"></canvas>
@@ -113,37 +98,30 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 </section>
 
 <style>
-  .bento-wrap { width: 100%; max-width: var(--container); margin: 0 auto; padding: 8px 20px 40px; }
-  @media (min-width: 768px) { .bento-wrap { padding: 12px 32px 56px; } }
+  .bento-wrap { width: 100%; max-width: calc(var(--container) + 40px); margin: 0 auto; padding: 8px 20px 40px; }
+  @media (min-width: 768px) { .bento-wrap { max-width: calc(var(--container) + 64px); padding: 12px 32px 56px; } }
   .bento { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "intro intro" "name name" "now now" "teach teach" "exp exp" "edu edu" "contact contact"; }
-  /* §0h phones: no clock tile; the teaching tile points to the platform instead of showing the stats. */
+  /* §0h phones: the teaching tile points to the platform instead of showing the stats. (§0l: the clock tile is gone everywhere.) */
   .phone-only { display: none; }
   /* §0i.8 phones: no name tile either; the intro tile's "Somansh" becomes the page heading instead. */
   @media (max-width: 767px) {
-    .tile.time, .tile.name { display: none !important; }
+    .tile.name { display: none !important; }
     .bento { grid-template-areas: "intro intro" "now now" "teach teach" "exp exp" "edu edu" "contact contact"; }
     .desk-only { display: none; }
     .phone-only { display: block; }
   }
   .teach-pitch { font-size: clamp(1.25rem, 1.1rem + .8vw, 1.5rem); line-height: 1.3; font-weight: 550; letter-spacing: -0.01em; }
   @media (min-width: 640px) and (max-width: 767px) { .bento { grid-template-areas: "intro intro" "now now" "exp exp" "edu teach" "contact contact"; } }
-  @media (min-width: 768px) and (max-width: 1023px) { .bento { grid-template-areas: "intro intro" "name name" "now now" "time time" "exp exp" "edu teach" "contact contact"; } }
-  /* §0g.5: below 1024 px the clock is a slim strip under "currently at", so neither tile is cramped. */
-  @media (max-width: 1023px) {
-    .tile.time { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; row-gap: 2px; align-items: center; padding-block: 14px; }
-    .time .clock { grid-column: 1; grid-row: 1 / 3; width: 52px; height: 52px; margin: 0; }
-    .time .eyebrow { grid-column: 2; grid-row: 1; align-self: end; justify-self: start; }
-    .time .clock-text { grid-column: 2; grid-row: 2; align-self: start; justify-self: start; }
-  }
+  @media (min-width: 768px) and (max-width: 1023px) { .bento { grid-template-areas: "intro intro" "name name" "now now" "exp exp" "edu teach" "contact contact"; } }
   @media (min-width: 1024px) {
-    /* §0g.5: 12 columns. The clock is a small tile (2/12); the "currently at" tile gets the room (4/12); the name tile is the hero. */
-    .bento { gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto minmax(200px, 1fr) auto auto; grid-template-areas: "intro intro intro intro intro intro now now now now time time" "name name name name name name name name name teach teach teach" "exp exp exp exp exp exp edu edu edu teach teach teach" "contact contact contact contact contact contact contact contact contact contact contact contact"; min-height: clamp(600px, calc(100svh - 68px - 60px), 800px); }
+    /* §0l: 12 columns inside the ~1040 px column, rows sized to their content (no clock tile, no stretched rows).
+       intro (7) | currently at (5) · name (8) | teaching (4) · expertise (8) | education (4) · contact bar. */
+    .bento { gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-areas: "intro intro intro intro intro intro intro now now now now now" "name name name name name name name name teach teach teach teach" "exp exp exp exp exp exp exp exp edu edu edu edu" "contact contact contact contact contact contact contact contact contact contact contact contact"; }
   }
   .tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); color: var(--text); text-decoration: none; min-width: 0; }
   @media (min-width: 768px) { .tile { padding: 22px; } }
-  .intro { grid-area: intro; min-height: 200px; }
+  .intro { grid-area: intro; }
   .now { grid-area: now; }
-  .time { grid-area: time; }
   .name { grid-area: name; justify-content: flex-end; min-height: 160px; }
   @media (min-width: 640px) { .name { min-height: 200px; } }
   .teach { grid-area: teach; }
@@ -164,32 +142,12 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
   .role.out { transform: translateY(-110%); }
   .role.in { transform: translateY(110%); transition: none; }
   .pos { color: var(--muted); max-width: 56ch; font-size: 15.5px; line-height: 1.5; }
-  .date { font-size: 12.5px; color: var(--faint); min-height: 1.4em; }
 
   .pulse { margin-top: auto; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.5); }
   @media (prefers-reduced-motion: no-preference) { .dot { animation: ping 2.4s ease-out infinite; } }
   @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.45); } 80%, 100% { box-shadow: 0 0 0 9px rgba(34,197,94,0); } }
 
-  .time { align-items: flex-start; }
-  .clock { width: 92px; height: 92px; margin: 4px 0 2px; }
-  @media (min-width: 1024px) {
-    .time { align-items: center; justify-content: center; text-align: center; gap: 10px; }
-    .time .eyebrow { align-self: stretch; text-align: left; }
-    .clock { width: 72px; height: 72px; margin: auto 0 0; }
-    .clock-text { display: grid; margin-bottom: auto; line-height: 1.35; }
-    .clock-text .sep { display: none; }
-  }
-  .face { fill: var(--elevated); stroke: var(--border); stroke-width: 1.5; }
-  .tick { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
-  .hand { stroke: var(--text); stroke-linecap: round; transform-origin: 50px 50px; }
-  .hand.h { stroke-width: 4.5; }
-  .hand.m { stroke-width: 3; }
-  .hand.s { stroke: var(--accent); stroke-width: 1.5; }
-  .pin { fill: var(--accent); }
-  .clock-text { font-size: 14px; color: var(--muted); }
-  .clock-text time { color: var(--text); font-weight: 600; white-space: nowrap; }
-  .nw { white-space: nowrap; }
 
   .field { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease-out; pointer-events: none; }
   .name[data-gl="on"] .field { opacity: .9; }
@@ -208,9 +166,7 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
   .teach:hover { transform: translateY(-2px); box-shadow: 0 0 0 6px var(--saffron-soft); }
   .teach .big { color: var(--saffron-text); }
   .teach-line { color: var(--muted); font-size: 15px; line-height: 1.45; }
-  .mini-layers { display: none; }
-  @media (min-width: 1024px) { .mini-layers { display: grid; gap: 6px; margin-block: auto; padding-block: 16px; } .mini-layers span { height: 14px !important; } .mini-layers span { height: 12px; border-radius: 5px; background: var(--c); opacity: .85; width: calc(100% - var(--i) * 6%); } }
-  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) { .teach:hover .mini-layers span { transform: translateX(calc(var(--i) * 3px)); } .mini-layers span { transition: transform .3s ease-out; transition-delay: calc(var(--i) * 30ms); } }
+  .mini-layers { display: none; } /* §0l: the teaching tile now hugs its content beside the name, so the bars stay hidden */
   .teach-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 10px; }
   .come { font-weight: 600; color: var(--saffron-text); font-size: 15px; }
 
@@ -225,12 +181,12 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 
   /* Expertise + Education tiles (§0f.9): real headings at the same size as other headings. */
   /* Desktop: the original size, capped by the viewport height so the first screen still fits 1440×900. */
-  @media (min-width: 1024px) { .display { font-size: clamp(6rem, min(1rem + 13vw, 16.5vh), 11.5rem); } .exp, .edu { gap: 6px; } }
+  @media (min-width: 1024px) { .display { font-size: 8.5rem; } .exp, .edu { gap: 6px; } } /* §0l: a fixed size, so 1920 looks like 1440 */
   .tile-h { font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); }
   .exp-lead { font-weight: 600; font-size: 15.5px; }
   .exp-points { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
   .exp-points li::marker { color: var(--accent); }
-  .exp-more { font-size: 13.5px; line-height: 1.5; margin-top: auto; padding-top: 4px; }
+  .exp-more { font-size: 14px; line-height: 1.5; margin-top: auto; padding-top: 4px; }
   .edu-deg { font-weight: 600; font-size: 15.5px; line-height: 1.35; }
   .edu .muted { font-size: 14.5px; }
   .edu-meta { margin-top: auto; font-size: 12.5px; color: var(--muted); }
@@ -253,12 +209,8 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 </style>
 
 <script>
-  import { ROLES, LOCAL_TIME } from "~/config/facts";
+  import { ROLES } from "~/config/facts";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // Today's date in the visitor's locale.
-  const date = document.querySelector<HTMLElement>("[data-date]");
-  if (date) date.textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   // Rotating role word (static under reduced motion; the full sentence is in sr-only text).
   const role = document.querySelector<HTMLElement>("[data-role]");
@@ -274,31 +226,6 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
         requestAnimationFrame(() => requestAnimationFrame(() => role.classList.remove("in")));
       }, 350);
     }, 2600);
-  }
-
-  // Live Bengaluru clock. Ticks every second while visible; every 30 s under reduced motion.
-  const clock = document.querySelector<HTMLElement>("[data-clock]");
-  if (clock) {
-    const fmt = new Intl.DateTimeFormat("en-US", { timeZone: LOCAL_TIME.tz, hour: "numeric", minute: "2-digit", hour12: true });
-    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: LOCAL_TIME.tz, hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" });
-    const [h, m, s] = (["h", "m", "s"] as const).map((k) => clock.querySelector<SVGElement>(`[data-${k}]`)!);
-    const text = clock.querySelector<HTMLTimeElement>("[data-time]")!;
-    if (reduce) s.style.display = "none";
-    let visible = true;
-    const tick = () => {
-      if (document.hidden || !visible) return;
-      const now = new Date();
-      const p = Object.fromEntries(parts.formatToParts(now).map((x) => [x.type, Number(x.value)]));
-      h.style.transform = `rotate(${((p.hour ?? 0) % 12) * 30 + (p.minute ?? 0) * 0.5}deg)`;
-      m.style.transform = `rotate(${(p.minute ?? 0) * 6}deg)`;
-      s.style.transform = `rotate(${(p.second ?? 0) * 6}deg)`;
-      text.textContent = fmt.format(now);
-      text.dateTime = now.toISOString();
-    };
-    tick();
-    new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; tick(); }).observe(clock);
-    setInterval(tick, reduce ? 30_000 : 1000);
-    document.addEventListener("visibilitychange", tick);
   }
 
   // Copy email.

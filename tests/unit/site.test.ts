@@ -6,7 +6,7 @@ import { themeForHour, resolveTheme, parsePref } from "~/lib/theme";
 describe("profiles", () => {
   it("shows only non-empty profiles", () => {
     for (const p of visibleProfiles()) expect(p.url).toMatch(/^https:\/\//);
-    expect(visibleProfiles().map((p) => p.key)).toEqual(["linkedin", "youtube", "instagram"]);
+    expect(visibleProfiles().map((p) => p.key)).toEqual(["linkedin"]); // §0l: YouTube and Instagram are the platform's channels
   });
   it("never shows GitHub, even when a URL is set (hidden by owner)", () => {
     const withGithub = { ...PROFILES, github: { label: "GitHub", url: "https://github.com/example" } } as Record<ProfileKey, { label: string; url: string }>;

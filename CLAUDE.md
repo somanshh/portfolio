@@ -14,7 +14,7 @@ This is the owner's live portfolio (somansh.pages.dev, Astro static site on Clou
 ## Always
 - Dependabot PRs: never press GitHub's Merge button (it makes dependabot[bot] the author and adds a `Co-authored-by` trailer). When the PR's CI is green: `gh pr checkout <n> && git reset --soft origin/main && git commit -m "chore(deps): <what>" && git push origin HEAD:main`, then close the PR with a comment.
 - Run the checks before pushing: `npm run check && npm test && npm run build && npx playwright test --reporter=line`.
-- If the résumé content changes, rebuild the PDF: `npm run build:full`.
+- Résumé PDF: the PDF is the owner's own file. Replace `public/somansh-resume.pdf` with his new PDF (same name). Nothing regenerates it (§0l).
 - Keep both themes passing WCAG AA (axe tests), and keep reduced-motion fallbacks.
 - Keep the first screen (bento) fitting 1440×900 (a test checks this). If something doesn't help a recruiter decide in 30 seconds, leave it out.
 - At most one mascot appearance (the teaching tile).

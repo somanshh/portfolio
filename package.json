@@ -9,16 +9,14 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/csp.mjs",
-    "build:full": "astro build && node scripts/resume-pdf.mjs && node scripts/csp.mjs",
+    "build:full": "astro build && node scripts/csp.mjs",
     "preview": "astro preview --port 4322 --ignore-lock",
     "check": "astro check && tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test",
-    "resume": "node scripts/resume-pdf.mjs"
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
-    "@fontsource-variable/fraunces": "5.3.2",
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
     "@fontsource/instrument-serif": "5.3.1",

@@ -33,8 +33,8 @@ export const PROFILES: Record<ProfileKey, { label: string; url: string }> = {
   devto: { label: "DEV", url: "" },
   peerlist: { label: "Peerlist", url: "" },
   topmate: { label: "Topmate", url: "" },
-  youtube: { label: "YouTube", url: "https://www.youtube.com/@thebasicsofprogramming" },
-  instagram: { label: "Instagram", url: "https://www.instagram.com/thebasicsofprogramming" },
+  youtube: { label: "YouTube", url: "" }, // §0l: the platform's channel, not shown on the portfolio
+  instagram: { label: "Instagram", url: "" }, // §0l: the platform's channel, not shown on the portfolio
   facebook: { label: "Facebook", url: "" },
 };
 

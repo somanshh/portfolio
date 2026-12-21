@@ -70,7 +70,7 @@ Platform (`platform/`):
 Portfolio (`portfolio/`):
 - **All text** (experience and projects in `WORK`, the Expertise and Education tiles, the intro line): `src/config/facts.ts`. Experience entries show in the timeline (`src/components/Experience.astro`); projects show in the Projects deck (`src/components/Work.astro`).
 - **Email, links and profiles:** `src/config/site.ts`.
-- **Résumé:** the page is `src/pages/resume.astro`. The PDF is rebuilt with `npm run build:full`.
+- **Résumé:** the PDF is the owner's own file. Replace `public/somansh-resume.pdf` with his new PDF (same name). Nothing regenerates it (§0l).
 
 ## 5. Never do these
 

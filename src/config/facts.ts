@@ -41,7 +41,6 @@ export const ROLES = ["software engineer", "educator", "mentor", "freelancer"] a
 export const POSITIONING = "I love automating things and building with AI. I also help people understand programming from the basics, right down to what happens behind the scenes.";
 export const CURRENTLY = { company: "SolarWinds", line: "Software engineer · AI agents & automation" } as const;
 export const TEACHING_TILE = { stat: "50+", line: "students in several countries, since 2023", phone: "Check out my platform for making programming simple" } as const;
-export const LOCAL_TIME = { city: "Bengaluru", tz: "Asia/Kolkata" } as const;
 
 
 /**
@@ -52,19 +51,19 @@ export const WORK = [
   {
     id: "solarwinds", kind: "Experience", title: "SolarWinds", role: "Software Engineer · Bengaluru", dates: "Apr 2025 – present",
     headline: "Building at scale",
-    body: "Moving from a pharma-tech start-up to SolarWinds, a US-based company whose IT monitoring and observability software is used by businesses worldwide, showed me how engineering works at a much larger scale. Every day has been a chance to learn: writing production code in C# and Python, thinking about architecture, and seeing how large products are designed, tested and shipped. Along the way, my interest in AI agents kept growing. I built a documentation workflow with AI agents that turned weeks of manual work into minutes, and I now enjoy creating agents that take repetitive work off people's plates.",
+    body: "Moving from a pharma-tech start-up to SolarWinds, a US-based company whose IT monitoring and observability software is used by businesses worldwide, showed me how engineering works at scale. I've learned a lot here: production C# and Python, architecture, and how large products are designed, tested and shipped. Along the way I got hooked on AI agents, and built a documentation workflow with them that turned weeks of manual work into minutes.",
     chips: ["C#", "Python", "AI agents"],
   },
   {
     id: "goapptiv-dev", kind: "Experience", title: "GoApptiv Healthcare Ltd.", role: "Junior Software Developer · Mumbai", dates: "Jul 2024 – Feb 2025",
     headline: "Owning the work",
-    body: "As a full-time developer, I learned to work with MVC architecture and microservices, across different modules and services, collaborating with several teams. I worked with pub-sub messaging, DevOps practices and Google Cloud, including BigQuery, and was part of the team that automated invoice processing. Most of all, I learned to take ownership: pick up work proactively and see it through.",
+    body: "I worked across MVC and microservice modules with several teams, using pub-sub messaging, DevOps practices and Google Cloud, including BigQuery, and was part of the team that automated invoice processing. Most of all, I learned to take ownership: pick up work proactively and see it through.",
     chips: ["Microservices", "Pub-sub", "Google Cloud"],
   },
   {
     id: "goapptiv-intern", kind: "Experience", title: "GoApptiv Healthcare Ltd.", role: "Software Development Intern · Mumbai", dates: "Dec 2023 – Jun 2024",
     headline: "Where it started",
-    body: "I joined GoApptiv as an SDE intern and started by learning Laravel, a PHP framework, and how it works behind the scenes. I built APIs for ChannelPay, an app that helps pharmacists and retailers across India order medicines and earn rewards. I also built a tool that automated a finance report from about 2.5 hours to under a minute, saving the finance team 100+ hours of manual work every month. It was a great first look at how a product start-up works.",
+    body: "I started by learning Laravel, a PHP framework, and how it works behind the scenes, then built APIs for ChannelPay, an app that helps pharmacists and retailers across India order medicines and earn rewards. I also built a tool that cut a finance report from about 2.5 hours to under a minute, saving the finance team 100+ hours a month.",
     chips: ["Laravel", "APIs", "Automation"],
   },
   {
@@ -73,7 +72,7 @@ export const WORK = [
     chips: ["Interactive explainers", "Mentorship", "Astro + Cloudflare"],
   },
   {
-    id: "agent", kind: "Project", title: "AI Documentation Agent", role: "SolarWinds · internal", dates: "2025 – 2026",
+    id: "agent", kind: "Project", title: "AI Documentation Agent", role: "SolarWinds · internal", dates: "2025",
     body: "I built the first prototype, then led a team of 5 to turn it into a production agent. It reads Jira, GitHub and Confluence and writes the documentation, taking work that filled 2-week sprints down to minutes.",
     chips: ["LLM agents", "Tool integration", "Team lead"],
   },

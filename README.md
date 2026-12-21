@@ -9,8 +9,7 @@ One static page (Astro) on Cloudflare Pages, plus a print-styled `/resume` that 
 flowchart LR
   facts["src/config/facts.ts<br/>src/config/site.ts"] --> astro["astro build"]
   astro --> dist["dist/ (static HTML)"]
-  dist --> pdf["scripts/resume-pdf.mjs<br/>(Playwright page.pdf)"]
-  pdf --> csp["scripts/csp.mjs<br/>(inline-script hashes → _headers)"]
+  dist --> csp["scripts/csp.mjs<br/>(inline-script hashes → _headers)"]
   csp --> pages["wrangler pages deploy → somansh.pages.dev"]
   hero["Hero: HTML name first"] -. once fonts load .-> bits["2D canvas: the name in 0s and 1s"]
 ```
@@ -21,7 +20,7 @@ flowchart LR
 ```bash
 npm ci
 npm run dev            # http://localhost:4321
-npm run build:full     # build + résumé PDF + CSP hashes (needs `npx playwright install chromium`)
+npm run build:full     # build + CSP hashes (the same as `build`; kept for CI)
 npm run preview        # serve dist on :4322
 npm run check && npm test && npm run e2e
 npx lhci autorun       # Lighthouse (mobile): perf ≥ 90, a11y 100, best practices ≥ 95, SEO 100
@@ -31,7 +30,7 @@ npx lhci autorun       # Lighthouse (mobile): perf ≥ 90, a11y 100, best practi
 - **All facts and copy:** `src/config/facts.ts` (expertise, experience, work, teaching, education, now, skills).
 - **Profile links:** `src/config/site.ts` → `PROFILES`. Paste a URL into an empty entry and it appears in the profile row and the footer, with its icon. Empty entries are hidden.
   - GitHub is hidden by the owner's choice (`HIDDEN_PROFILES`), even if a URL is filled in.
-- **Résumé:** edit `src/pages/resume.astro`, then `npm run build:full` regenerates `public/somansh-resume.pdf` (CI and deploy do this automatically).
+- **Résumé:** the PDF is the owner's own file. Replace `public/somansh-resume.pdf` with his new PDF (same name). Nothing regenerates it (§0l). `scripts/resume-pdf.mjs` (renders `/resume/` to PDF) is kept but not run anywhere.
 - **Images:** `public/images/somansh-*` (same head-and-shoulders crop as the platform). Favicons and the OG image: `node scripts/gen-assets.mjs`.
 
 ## Theme

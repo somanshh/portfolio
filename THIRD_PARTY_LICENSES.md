@@ -15,7 +15,6 @@ Audited 2026-12-18 (Release 9). Re-run with `npx license-checker-rseidelsohn --p
 | Font | Licence | Package |
 | --- | --- | --- |
 | Geist, Geist Mono | SIL Open Font License 1.1 | @fontsource-variable/geist, @fontsource-variable/geist-mono |
-| Fraunces | SIL Open Font License 1.1 | @fontsource-variable/fraunces |
 | Instrument Serif (name and company-name display) | SIL Open Font License 1.1 | @fontsource/instrument-serif |
 
 ## Build-time only (never shipped)
