@@ -3,7 +3,8 @@
  * - One THREE.Points draw call (GPU-instanced point sprites); glyphs come from a 2-cell texture atlas.
  * - The HTML <h1> stays in the DOM (LCP, screen readers, selection); the field is decoration.
  * - Particle count is capped; rendering pauses off-screen and in hidden tabs.
- * - Phones (§0h): denser letters, fewer stray bits, faster settle and a faint solid name underneath, so it reads at 390 px.
+ * - The name always uses the dense sampling (step 3, cap 4200, size 1.6×); background digits have their own count,
+ *   size and alpha (§0m) and are kept off the name.
  */
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, OrthographicCamera, Points, Scene, ShaderMaterial, WebGLRenderer } from "three";
 
@@ -12,7 +13,7 @@ const VERT = /* glsl */ `
   attribute vec3 aTarget;
   attribute float aGlyph;
   attribute float aSeed;
-  uniform float uTime, uProgress, uSize, uPointerOn;
+  uniform float uTime, uProgress, uSize, uAmbient, uPointerOn;
   uniform vec2 uPointer;
   varying float vGlyph;
   varying float vAlpha;
@@ -28,9 +29,9 @@ const VERT = /* glsl */ `
     float dist = length(d);
     pos.xy += uPointerOn * normalize(d + 1e-4) * 22. * smoothstep(110., 0., dist);
     vGlyph = aGlyph;
-    vAlpha = aTarget.z > .5 ? mix(.25, 1., p) : .22;
+    vAlpha = aTarget.z > .5 ? mix(.25, 1., p) : .22 + .22 * aSeed;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos.xy, 0., 1.);
-    gl_PointSize = uSize * (aTarget.z > .5 ? 1. : .85);
+    gl_PointSize = aTarget.z > .5 ? uSize : uAmbient * (.8 + .5 * aSeed);
   }`;
 const FRAG = /* glsl */ `
   uniform sampler2D uAtlas;
@@ -98,7 +99,7 @@ export function mount(hero: HTMLElement) {
   const camera = new OrthographicCamera(0, 1, 0, -1, -10, 10);
   const material = new ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
-    uniforms: { uTime: { value: 0 }, uProgress: { value: 0 }, uSize: { value: 8 }, uAtlas: { value: atlas() }, uColor: { value: bitsColor() }, uPointer: { value: [-9999, -9999] }, uPointerOn: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uProgress: { value: 0 }, uSize: { value: 8 }, uAmbient: { value: 15 * dpr }, uAtlas: { value: atlas() }, uColor: { value: bitsColor() }, uPointer: { value: [-9999, -9999] }, uPointerOn: { value: 0 } },
   });
   let points: Points | null = null;
   let w = 0, h = 0;
@@ -107,18 +108,22 @@ export function mount(hero: HTMLElement) {
     w = hero.clientWidth; h = hero.clientHeight;
     renderer.setSize(w, h, false);
     camera.right = w; camera.bottom = -h; camera.updateProjectionMatrix();
-    const small = w < 768;
-    // §0h: on phones the name must read as "Somansh": a denser sample of the letters, few stray bits.
-    const step = small ? 3 : Math.max(5, Math.round(parseFloat(getComputedStyle(name).fontSize) / 26));
-    const target = sampleName(hero, name, step, small ? 4200 : 6500);
-    const ambient = small ? 50 : 520;
+    // §0m: the name always gets the dense sampling, whatever the tile's width.
+    const step = 3;
+    const target = sampleName(hero, name, step, 4200);
+    // Background digits: their own count, and never on top of the name.
+    const ambient = Math.round((w * h) / 1900);
+    let nameRight = -Infinity, nameTop = Infinity;
+    for (const [x, y] of target) { if (x > nameRight) nameRight = x; if (y < nameTop) nameTop = y; }
+    const onName = (x: number, y: number) => x < nameRight + 18 && y > nameTop - 14;
     const n = target.length + ambient;
     const start = new Float32Array(n * 3), tgt = new Float32Array(n * 3), glyph = new Float32Array(n), seed = new Float32Array(n);
     for (let i = 0; i < n; i++) {
-      const sx = Math.random() * w, sy = Math.random() * h;
+      let sx = Math.random() * w, sy = Math.random() * h;
+      if (i >= target.length && target.length) for (let tries = 0; onName(sx, sy) && tries < 200; tries++) { sx = Math.random() * w; sy = Math.random() * h; }
       start.set([sx, -sy, 0], i * 3);
       if (i < target.length) tgt.set([target[i][0], -target[i][1], 1], i * 3);
-      else tgt.set([sx + (Math.random() - .5) * 60, -sy + (Math.random() - .5) * 60, 0], i * 3);
+      else tgt.set([sx, -sy, 0], i * 3);
       glyph[i] = Math.random() < .5 ? 0 : 1;
       seed[i] = Math.random();
     }
@@ -132,7 +137,7 @@ export function mount(hero: HTMLElement) {
     points = new Points(geo, material);
     points.frustumCulled = false;
     scene.add(points);
-    material.uniforms.uSize.value = step * (small ? 1.6 : 1.25) * dpr;
+    material.uniforms.uSize.value = step * 1.6 * dpr;
   }
 
   build();

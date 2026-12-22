@@ -1,6 +1,6 @@
 ---
-// Projects (§0h, §0l): compact horizontal cards, stacked. Image on the left (about 300 × 190 px: one TBOP screenshot,
-// or an illustration for work that can't be shown), text on the right; each card at most about 240 px tall, 20 px apart.
+// Projects (§0m): phones (< 720 px) keep the stacked §0l cards. From 720 px: medium cards, picture (16:10, slightly over
+// half the width: one TBOP screenshot, or an illustration for work that can't be shown) beside the text.
 // Motion: at most a gentle slide-in as a card enters the viewport. Nothing pinned, nothing tied to the scroll.
 import { Picture } from "astro:assets";
 import AgentArt from "./AgentArt.astro";
@@ -10,7 +10,7 @@ import { WORK } from "~/config/facts";
 import homeLight from "~/assets/work/home-light.png";
 import homeDark from "~/assets/work/home-dark.png";
 const projects = WORK.filter((w) => w.kind === "Project");
-const shot = { light: homeLight, dark: homeDark, alt: "The Basics of Programming home page: a button you can peel into seven layers, from what you see down to 0s and 1s.", sizes: "(min-width: 900px) 300px, 92vw", widths: [300, 600, 800] };
+const shot = { light: homeLight, dark: homeDark, alt: "The Basics of Programming home page: a button you can peel into seven layers, from what you see down to 0s and 1s.", sizes: "(min-width: 1100px) 500px, (min-width: 720px) 48vw, 92vw", widths: [560, 1120, 1440] };
 ---
 <section class="block work" aria-labelledby="work-h">
   <div class="container">
@@ -44,16 +44,17 @@ const shot = { light: homeLight, dark: homeDark, alt: "The Basics of Programming
 
 <style>
   .projects { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+  @media (min-width: 720px) { .projects { gap: 24px; } }
   /* The subtle accent-glow border: a faint accent gradient in the border, a soft glow on hover. */
   .project { position: relative; display: grid; gap: 18px; padding: 16px; overflow: hidden; border-radius: 22px; color: var(--text); scroll-margin-top: 92px;
     background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(140deg, color-mix(in srgb, var(--accent) 55%, var(--border)), var(--border) 38%, var(--border) 70%, color-mix(in srgb, var(--accent) 35%, var(--border))) border-box;
     border: 1px solid transparent; box-shadow: 0 30px 60px -48px color-mix(in srgb, var(--accent) 60%, transparent); transition: box-shadow .25s ease-out; }
   .project:hover { box-shadow: 0 0 0 5px var(--accent-soft), 0 30px 60px -44px color-mix(in srgb, var(--accent) 70%, transparent); }
   .k-tbop { background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(140deg, color-mix(in srgb, var(--saffron) 70%, var(--border)), var(--border) 38%, var(--border) 70%, color-mix(in srgb, var(--accent) 40%, var(--border))) border-box; }
-  /* §0l: a 300 × 190 image on the left, the text on the right. */
-  @media (min-width: 900px) { .project { grid-template-columns: 300px minmax(0, 1fr); gap: 28px; padding: 20px; align-items: center; } }
+  /* §0m: from 720 px, the picture (slightly over half) beside the text. */
+  @media (min-width: 720px) { .project { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 36px); padding: 20px; align-items: center; } }
   .visual { position: relative; overflow: hidden; border-radius: 14px; background: var(--elevated); border: 1px solid var(--border); aspect-ratio: 300 / 190; }
-  @media (min-width: 900px) { .visual { width: 300px; height: 190px; aspect-ratio: auto; } }
+  @media (min-width: 720px) { .visual { width: 100%; height: auto; aspect-ratio: 16 / 10; } }
   .shots { background: radial-gradient(120% 90% at 0% 0%, var(--saffron-soft), transparent 60%), var(--elevated); }
   .shot { position: relative; margin: 0; height: 100%; }
   /* Both theme variants sit on top of each other; the inactive one's <img> is hidden. */
@@ -65,10 +66,11 @@ const shot = { light: homeLight, dark: homeDark, alt: "The Basics of Programming
   .art { display: grid; place-items: center; }
   .art :global(.agent-art), .art :global(.paws-art) { width: 100%; height: 100%; display: block; }
   .text { display: grid; align-content: center; gap: 8px; padding: 4px 4px 6px; max-width: var(--measure); }
-  @media (min-width: 900px) { .text { padding: 0 8px 0 0; } }
+  @media (min-width: 720px) { .text { gap: 12px; padding: 0 12px 0 0; } }
   .kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
   .kicker .dates { color: var(--faint); }
-  .title { font-family: var(--display); font-weight: 400; font-size: clamp(1.5rem, 1.35rem + .5vw, 1.75rem); letter-spacing: -0.01em; line-height: 1.1; }
+  .title { font-family: var(--display); font-weight: 600; font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.2; }
+  @media (min-width: 720px) { .title { font-size: clamp(1.5rem, 1rem + 1.2vw, 1.95rem); line-height: 1.12; } }
   .title-link { color: var(--text); text-decoration: none; }
   .title-link:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
   .title-link::after { content: ""; position: absolute; inset: 0; z-index: 1; } /* the whole card is the link's hit area */

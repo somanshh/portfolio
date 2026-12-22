@@ -228,10 +228,13 @@ test.describe("§0f.9 portfolio", () => {
 
   test("experience timeline newest first, with chapter titles; metrics stay as chips", async ({ page }) => {
     await page.goto("/");
-    const chapters = page.locator(".story .chapter");
-    // §0l: one heading per company; both GoApptiv roles sit under it, newest first.
-    await expect(page.locator(".story .co-h")).toHaveText(["SolarWinds · Bengaluru", "GoApptiv Healthcare Ltd. · Mumbai"]);
-    await expect(page.locator(".story > li").nth(1).locator(".chapter")).toHaveCount(2);
+    const chapters = page.locator(".timeline > .chapter");
+    // §0m: one timeline, three separate entries (no company grouping), newest first; each has dates, company, role, city.
+    await expect(chapters).toHaveCount(3);
+    await expect(chapters.locator("h3.co")).toHaveText(["SolarWinds", "GoApptiv Healthcare Ltd.", "GoApptiv Healthcare Ltd."]);
+    await expect(chapters.locator(".city")).toHaveText(["Bengaluru", "Mumbai", "Mumbai"]);
+    await expect(chapters.nth(0)).toHaveClass(/is-current/);
+    for (const id of ["solarwinds", "goapptiv-dev", "goapptiv-intern"]) await expect(page.locator(`#experience-${id}`)).toHaveCount(1);
     await expect(chapters.locator(".stat-big")).toHaveText(["Building at scale", "Owning the work", "Where it started"]);
     await expect(chapters.locator(".role")).toHaveText(["Software Engineer", "Junior Software Developer", "Software Development Intern"]);
     await expect(chapters.locator(".dates")).toHaveText([/Apr 2025/, /Jul 2024/, /Dec 2023/]);
@@ -239,16 +242,20 @@ test.describe("§0f.9 portfolio", () => {
     for (const [i, chips] of [["C#", "Python", "AI agents"], ["Microservices", "Pub-sub", "Google Cloud"], ["Laravel", "APIs", "Automation"]].entries()) {
       for (const c of chips) await expect(chapters.nth(i)).toContainText(c);
     }
-    await expect(page.locator(".story")).not.toContainText("CTO Appreciation");
-    await expect(page.locator(".story")).not.toContainText("20,000");
+    await expect(page.locator(".timeline")).not.toContainText("CTO Appreciation");
+    await expect(page.locator(".timeline")).not.toContainText("20,000");
     await expect(chapters.nth(2).locator(".body")).toContainText("2.5 hours to under a minute");
     await expect(chapters.nth(1).locator(".body")).toContainText("part of the team that automated invoice processing");
     // Journey first: the SolarWinds text opens with the move, not a company intro.
     await expect(chapters.nth(0).locator(".body")).toHaveText(/^Moving from a pharma-tech start-up/);
     await expect(chapters.nth(0).locator(".body")).toHaveText(/turned weeks of manual work into minutes\.$/);
     await expect(chapters.nth(2).locator(".body")).toHaveText(/saving the finance team 100\+ hours a month\.$/);
-    const font = await page.locator(".story .co").first().evaluate((e) => getComputedStyle(e).fontFamily);
-    expect(font).toMatch(/Instrument Serif/);
+    const font = await page.locator(".timeline .co").first().evaluate((e) => getComputedStyle(e).fontFamily);
+    expect(font).toMatch(/Fraunces/);
+    // One continuous line: each entry's segment ends exactly where the next one starts.
+    const segs = await chapters.evaluateAll((els) => els.map((c) => { const b = c.getBoundingClientRect(); const s = getComputedStyle(c, "::before"); return { display: s.display, top: b.top + parseFloat(s.top), bottom: b.bottom - parseFloat(s.bottom) }; }));
+    for (const seg of segs) expect(seg.display).toBe("block");
+    for (let i = 1; i < segs.length; i++) expect(Math.abs(segs[i]!.top - segs[i - 1]!.bottom)).toBeLessThan(1);
   });
 
   test("projects: three stacked cards, nothing pinned, in the agreed order", async ({ page }) => {
@@ -264,7 +271,7 @@ test.describe("§0f.9 portfolio", () => {
     await expect(cards.nth(1).locator(".agent-art")).toBeVisible();
     await expect(cards.nth(2).locator(".paws-art")).toBeVisible();
     await expect(cards.nth(2).locator("a.title-link")).toHaveAttribute("href", "https://paws-for-u.vercel.app/");
-    expect(await cards.nth(0).locator(".title").evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Instrument Serif/);
+    expect(await cards.nth(0).locator(".title").evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Fraunces/);
     // Cards stack normally: each one starts below the last, and nothing is sticky.
     const tops = await cards.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top + scrollY));
     expect(tops[1]!).toBeGreaterThan(tops[0]!); expect(tops[2]!).toBeGreaterThan(tops[1]!);
@@ -273,18 +280,47 @@ test.describe("§0f.9 portfolio", () => {
     await expect(page.getByText("PAWS-FOR-U")).toBeVisible();
   });
 
-  test("desktop: compact cards, a ~300 × 190 image left of the text, ≤ 240 px tall, 20 px apart", async ({ page }, info) => {
+  test("desktop (§0m): medium cards, a 16:10 picture slightly over half the width beside the text, ~350 px tall, 24 px apart", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop");
     await page.goto("/");
     const cards = page.locator("[data-project]");
     const boxes = await cards.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: r.height }; }));
-    for (const [i, b] of boxes.entries()) expect(b.h, `card ${i}`).toBeLessThanOrEqual(240);
-    for (let i = 1; i < boxes.length; i++) expect(Math.round(boxes[i]!.top - boxes[i - 1]!.bottom)).toBe(20);
+    for (const [i, b] of boxes.entries()) { expect(b.h, `card ${i}`).toBeGreaterThan(320); expect(b.h, `card ${i}`).toBeLessThan(380); }
+    for (let i = 1; i < boxes.length; i++) expect(Math.round(boxes[i]!.top - boxes[i - 1]!.bottom)).toBe(24);
     for (let i = 0; i < 3; i++) {
       const [v, t] = await Promise.all([cards.nth(i).locator(".visual").boundingBox(), cards.nth(i).locator(".text").boundingBox()]);
       expect(v!.x).toBeLessThan(t!.x);
-      expect(Math.round(v!.width)).toBe(300); expect(Math.round(v!.height)).toBe(190);
+      expect(v!.width).toBeGreaterThan(t!.width);
+      expect(v!.width / v!.height).toBeCloseTo(1.6, 1);
     }
+    // The TBOP screenshot is sharp on Retina: 560/1120/1440 w candidates.
+    expect(await cards.nth(0).locator(".shot source").first().getAttribute("srcset")).toMatch(/560w.*1120w.*1440w/);
+  });
+
+  test("phones (§0m): project cards keep the stacked layout; the first is 546 px tall with a one-line title", async ({ page }, info) => {
+    test.skip(info.project.name !== "mobile");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const first = page.locator("[data-project]").first();
+    expect(Math.round((await first.boundingBox())!.height)).toBe(546);
+    const title = first.locator(".title");
+    const [h, lh] = await title.evaluate((e) => [e.getBoundingClientRect().height, parseFloat(getComputedStyle(e).lineHeight)]);
+    expect(Math.round(h / lh)).toBe(1);
+  });
+
+  test("bento (§0m): the tall teaching tile spans two rows with the seven layer bars; contact buttons share one height", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop");
+    await page.goto("/");
+    const [teach, name, edu] = await Promise.all([".tile.teach", ".tile.name", ".tile.edu"].map((s) => page.locator(s).boundingBox()));
+    expect(Math.round(teach!.y)).toBe(Math.round(name!.y));
+    expect(Math.round(teach!.y + teach!.height)).toBe(Math.round(edu!.y + edu!.height));
+    await expect(page.locator(".mini-layers span")).toHaveCount(7);
+    await expect(page.locator(".mini-layers")).toBeVisible();
+    const hs = await page.locator(".contact .profiles .btn").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+    expect(hs).toHaveLength(3);
+    expect(new Set(hs).size).toBe(1);
+    await expect(page.locator(".contact .mail [data-copy]")).toHaveCount(1);
+    await expect(page.locator('.contact [data-profile="linkedin"]')).toHaveText(/LinkedIn/);
   });
 
   test("footer is one line; no YouTube or Instagram on the portfolio (§0l)", async ({ page }) => {
@@ -295,11 +331,11 @@ test.describe("§0f.9 portfolio", () => {
   });
 
   // Every element that shows text (icon-only buttons have none).
-  test("fonts: only Geist, Instrument Serif and Geist Mono (§0l)", async ({ page }) => {
+  test("fonts: only Geist, Fraunces, Instrument Serif and Geist Mono (§0m)", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const families = await page.evaluate(() => [...new Set([...document.querySelectorAll("body *")].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())).map((e) => getComputedStyle(e).fontFamily.split(",")[0]!.replace(/"/g, "").trim()))]);
-    for (const f of families) expect(["Geist Variable", "Instrument Serif", "Geist Mono Variable"], f).toContain(f);
+    for (const f of families) expect(["Geist Variable", "Fraunces Variable", "Instrument Serif", "Geist Mono Variable"], f).toContain(f);
   });
 
   test("Currently at tile shows SolarWinds and lands with the Work experience heading below the header, no flash", async ({ page }) => {

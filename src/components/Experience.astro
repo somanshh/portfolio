@@ -1,69 +1,58 @@
 ---
-// Experience (§0g.4, §0h, §0l): the timeline design, grouped by company (LinkedIn style). One company heading,
-// its roles under it, newest first; each role keeps its chapter title (accent serif), text and chips.
-// Each role has an anchor (#experience-<id>); the "Currently at" tile links to the section heading.
+// Experience (§0m): one timeline, three separate entries, newest first. Left: dates, company, role, city.
+// Right: chapter title (accent serif), text, chips. One continuous accent line runs through every dot and fades out
+// beside the last entry; the current job's dot is filled. Each entry has an anchor (#experience-<id>); the
+// "Currently at" tile links to the section heading.
 import { WORK } from "~/config/facts";
 const jobs = WORK.filter((w) => w.kind === "Experience");
-const companies: { name: string; place: string; roles: (typeof jobs)[number][] }[] = [];
-for (const j of jobs) {
-  const place = j.role.split(" · ")[1] ?? "";
-  const last = companies.at(-1);
-  if (last && last.name === j.title) last.roles.push(j);
-  else companies.push({ name: j.title, place, roles: [j] });
-}
 ---
 <section class="block exp-block" aria-labelledby="experience-h">
   <div class="container">
     <div class="block-head"><p class="eyebrow">experience</p><h2 id="experience-h">Work experience</h2></div>
-    <ol class="story">
-      {companies.map((c, ci) => (
-        <li class:list={["company", { current: ci === 0 }]}>
-          <h3 class="co-h"><span class="co">{c.name}</span>{c.place && <span class="place muted"> · {c.place}</span>}</h3>
-          <ol class="roles">
-            {c.roles.map((j) => (
-              <li class="chapter" id={`experience-${j.id}`} tabindex="-1">
-                <div class="meta">
-                  <p class="role">{j.role.split(" · ")[0]}</p>
-                  <p class="dates mono">{j.dates}</p>
-                </div>
-                <div class="tell">
-                  <p class="stat-big">{j.headline}</p>
-                  <p class="body">{j.body}</p>
-                  <ul class="tags" aria-label="Highlights">{j.chips.map((t) => <li class="chip">{t}</li>)}</ul>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </li>
-      ))}
+    <ol class="timeline">
+      {jobs.map((j, i) => {
+        const [role, city] = j.role.split(" · ");
+        return (
+          <li class:list={["chapter", { "is-current": i === 0 }]} id={`experience-${j.id}`} tabindex="-1">
+            <div class="meta">
+              <p class="dates mono">{j.dates}</p>
+              <h3 class="co">{j.title}</h3>
+              <p class="role">{role}</p>
+              {city && <p class="city muted">{city}</p>}
+            </div>
+            <div class="tell">
+              <p class="stat-big">{j.headline}</p>
+              <p class="body">{j.body}</p>
+              <ul class="tags" aria-label="Highlights">{j.chips.map((t) => <li class="chip">{t}</li>)}</ul>
+            </div>
+          </li>
+        );
+      })}
     </ol>
   </div>
 </section>
 <style>
-  .story, .roles { list-style: none; margin: 0; padding: 0; display: grid; }
-  .story { gap: 44px; }
-  @media (min-width: 820px) { .story { gap: 52px; } }
-  .company { display: grid; gap: 18px; }
-  /* §0h: company names in the display serif. */
-  .co-h { font-weight: 400; line-height: 1.1; }
-  .co { font-family: var(--display); font-weight: 400; font-size: 2rem; letter-spacing: -0.01em; }
-  .place { font-family: var(--sans); font-size: 15px; font-weight: 500; letter-spacing: 0; }
-  .chapter { position: relative; display: grid; gap: 10px 40px; padding: 0 0 32px 28px; scroll-margin-top: 96px; border-radius: 14px; }
+  .timeline { list-style: none; margin: 0; padding: 0; display: grid; }
+  .chapter { position: relative; display: grid; gap: 14px 48px; padding: 0 0 48px 32px; scroll-margin-top: 96px; border-radius: 0; }
   .chapter:focus { outline: none; }
   .chapter:focus-visible { outline: 2px solid var(--accent); outline-offset: 10px; }
   /* §0h: the "Currently at" tile lands here, with the heading just below the sticky header (68 px + 24 px). */
   #experience-h { scroll-margin-top: 92px; }
-  /* Timeline inside a company: a line joins its roles, one dot per role; the current role's dot is filled. */
-  .chapter::before { content: ""; position: absolute; left: 5px; top: 12px; bottom: -6px; width: 1.5px; background: var(--border); }
-  .chapter:last-child::before { display: none; }
-  .chapter::after { content: ""; position: absolute; left: 0; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); box-sizing: border-box; }
-  .current .chapter:first-child::after { background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+  /* One continuous 2 px line: each entry's segment runs into the next one's; the last fades out. */
+  .chapter::before { content: ""; position: absolute; display: block; background: var(--accent); width: 2px; left: 6px; top: 14px; bottom: -14px; }
+  .chapter:last-child::before { bottom: 0; background: linear-gradient(var(--accent), transparent); }
+  .chapter::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); box-sizing: border-box; }
+  .chapter.is-current::after { background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
   .chapter:last-child { padding-bottom: 0; }
-  @media (min-width: 820px) { .chapter { grid-template-columns: 220px minmax(0, 1fr); padding-left: 36px; padding-bottom: 40px; } }
-  .role { font-size: 16px; font-weight: 600; line-height: 1.35; }
-  .dates { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  /* Measured from r12-desktop.png (the picture wins over the CSS draft): 220 px meta column, 32 px inset, 48 px apart. */
+  @media (min-width: 820px) { .chapter { grid-template-columns: 220px minmax(0, 1fr); padding-bottom: 48px; } }
+  .meta { display: grid; gap: 6px; align-content: start; }
+  .meta .dates { margin: 0; font-size: 13px; color: var(--muted); line-height: 26px; }
+  .meta .co { font-family: var(--display); font-weight: 600; font-size: 1.65rem; line-height: 1.15; letter-spacing: -0.015em; }
+  .meta .role { font-family: var(--sans); font-style: normal; font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--text); }
+  .meta .city { font-size: 15px; }
   .tell { display: grid; gap: 12px; max-width: var(--measure); align-content: start; }
-  .stat-big { font-family: var(--serif); font-size: 1.6rem; line-height: 1.1; color: var(--accent); }
+  .stat-big { font-family: var(--display); font-weight: 600; font-size: 1.4rem; line-height: 26px; letter-spacing: -0.01em; color: var(--accent); }
   .body { color: var(--muted); line-height: 1.65; }
   .tags { list-style: none; padding: 0; margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
 </style>

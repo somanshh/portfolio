@@ -69,18 +69,22 @@ const profiles = visibleProfiles();
       <p class="eyebrow">contact</p>
       <div class="mail">
         <a class="mail-addr" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <button class="btn icon-btn tip copy" type="button" data-copy={SITE.email} data-tip="Copy address" aria-label={`Copy ${SITE.email}`}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+        </button>
       </div>
       <ul class="profiles" aria-label="Profiles and contact">
-        <li class="email-group">
-          <a class="btn" href={`mailto:${SITE.email}`} data-email>Email</a>
-          <button class="btn icon-btn tip copy" type="button" data-copy={SITE.email} data-tip="Copy address" aria-label={`Copy ${SITE.email}`}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
-          </button>
+        <li>
+          <a class="btn" href={`mailto:${SITE.email}`} data-email>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
+            Email
+          </a>
         </li>
         {profiles.map((p) => (
           <li>
-            <a class="btn icon-btn tip" href={p.url} target="_blank" rel="noopener me" aria-label={`${p.label} (opens in a new tab)`} data-tip={p.label} data-profile={p.key}>
+            <a class="btn" href={p.url} target="_blank" rel="noopener me" aria-label={`${p.label} (opens in a new tab)`} data-profile={p.key}>
               <ProfileIcon name={p.key} />
+              {p.label}
             </a>
           </li>
         ))}
@@ -114,9 +118,9 @@ const profiles = visibleProfiles();
   @media (min-width: 640px) and (max-width: 767px) { .bento { grid-template-areas: "intro intro" "now now" "exp exp" "edu teach" "contact contact"; } }
   @media (min-width: 768px) and (max-width: 1023px) { .bento { grid-template-areas: "intro intro" "name name" "now now" "exp exp" "edu teach" "contact contact"; } }
   @media (min-width: 1024px) {
-    /* §0l: 12 columns inside the ~1040 px column, rows sized to their content (no clock tile, no stretched rows).
-       intro (7) | currently at (5) · name (8) | teaching (4) · expertise (8) | education (4) · contact bar. */
-    .bento { gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-areas: "intro intro intro intro intro intro intro now now now now now" "name name name name name name name name teach teach teach teach" "exp exp exp exp exp exp exp exp edu edu edu edu" "contact contact contact contact contact contact contact contact contact contact contact contact"; }
+    /* §0m: 12 columns inside the ~1040 px column. intro (7) | currently at (5) · name (8) | expertise (5) + education (3),
+       with the tall teaching tile (4) spanning both rows on the right · contact bar. */
+    .bento { gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-areas: "intro intro intro intro intro intro intro now now now now now" "name name name name name name name name teach teach teach teach" "exp exp exp exp exp edu edu edu teach teach teach teach" "contact contact contact contact contact contact contact contact contact contact contact contact"; }
   }
   .tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); color: var(--text); text-decoration: none; min-width: 0; }
   @media (min-width: 768px) { .tile { padding: 22px; } }
@@ -136,11 +140,12 @@ const profiles = visibleProfiles();
   .who-line { display: grid; line-height: 1.3; font-size: 15px; }
   .who-name { font: inherit; font-weight: 700; margin: 0; letter-spacing: normal; }
   .iam { margin-top: auto; padding-top: 12px; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem); letter-spacing: -0.02em; font-weight: 550; line-height: 1.2; }
-  .role-slot { display: inline-block; vertical-align: bottom; overflow: hidden; height: 1.2em; }
+  /* §0m: room for the descender of "g"; the negative margins keep "I'm a" and the role on one baseline. */
+  .role-slot { display: inline-block; overflow: hidden; height: auto; line-height: 1.2; vertical-align: bottom; padding: 0.1em 0.12em 0.3em 0; margin: -0.1em 0 -0.41em; }
   .role { display: inline-block; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.12em; color: var(--accent); transition: transform .35s ease-out; }
   /* Slide only (the slot clips it): no opacity, so contrast holds on every frame. */
-  .role.out { transform: translateY(-110%); }
-  .role.in { transform: translateY(110%); transition: none; }
+  .role.out { transform: translateY(-140%); }
+  .role.in { transform: translateY(140%); transition: none; }
   .pos { color: var(--muted); max-width: 56ch; font-size: 15.5px; line-height: 1.5; }
 
   .pulse { margin-top: auto; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
@@ -166,14 +171,17 @@ const profiles = visibleProfiles();
   .teach:hover { transform: translateY(-2px); box-shadow: 0 0 0 6px var(--saffron-soft); }
   .teach .big { color: var(--saffron-text); }
   .teach-line { color: var(--muted); font-size: 15px; line-height: 1.45; }
-  .mini-layers { display: none; } /* §0l: the teaching tile now hugs its content beside the name, so the bars stay hidden */
+  .teach-url { font-size: 13px; color: var(--saffron-text); overflow-wrap: anywhere; }
+  .mini-layers { display: none; }
   .teach-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 10px; }
   .come { font-weight: 600; color: var(--saffron-text); font-size: 15px; }
 
-  .contact .mail-addr { font-size: clamp(1rem, .9rem + .5vw, 1.3rem); font-weight: 550; letter-spacing: -0.01em; text-decoration: none; overflow-wrap: anywhere; }
+  .mail { display: flex; align-items: center; gap: 10px; }
+  .contact .mail-addr { font-size: clamp(1.1rem, 0.9rem + 0.8vw, 1.5rem); font-weight: 600; letter-spacing: -0.01em; text-decoration: none; overflow-wrap: anywhere; }
+  .contact .copy { width: 40px; height: 40px; min-height: 40px; flex: none; }
+  .contact .btn svg { flex: none; }
   .contact .mail-addr:hover { text-decoration: underline; text-underline-offset: 4px; }
   .profiles { list-style: none; margin: auto 0 0; padding: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .email-group { display: inline-flex; gap: 6px; }
   .tip { position: relative; }
   .tip::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translate(-50%, 4px); padding: 6px 9px; border-radius: 8px; background: var(--text); color: var(--bg); font: 500 12px/1 var(--sans); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease-out, transform .15s ease-out; z-index: 2; }
   .tip:hover::after, .tip:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
@@ -199,13 +207,25 @@ const profiles = visibleProfiles();
   .now:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 22px; }
   .now-go { margin-left: auto; color: var(--accent); font-size: 15px; transition: transform .2s ease-out; }
 
-  /* Contact: one slim strip on desktop. */
+  /* Contact (§0m): "contact" above the address (copy button beside it); three equal buttons on the right. */
   @media (min-width: 1024px) {
-    .contact { flex-direction: row; align-items: center; gap: 20px; padding-block: 14px; }
-    .contact .mail { flex: 1; }
-    .contact .profiles { margin: 0; padding: 0; }
+    .contact { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label actions" "mail actions"; align-items: center; gap: 0 24px; padding: 14px 22px; }
+    .contact .eyebrow { grid-area: label; }
+    .contact .mail { grid-area: mail; }
+    .contact .profiles { grid-area: actions; gap: 10px; margin: 0; padding: 0; }
+    .contact .profiles .btn { min-height: 48px; padding: 0 20px; }
   }
-  .teach-url { font-size: 13px; color: var(--saffron-text); overflow-wrap: anywhere; }
+  /* §0m: the tall teaching tile, with the seven layer bars and a bigger Bit. */
+  @media (min-width: 1024px) {
+    .name { min-height: 188px; }
+    .teach .big { font-size: 4rem; }
+    .teach-line { font-size: 17px; text-wrap: balance; }
+    .teach-url { font-size: 14px; }
+    .mini-layers { display: grid; gap: 6px; margin-block: auto; padding-block: 10px; }
+    .mini-layers span { height: 13px; border-radius: 5px; background: var(--c); opacity: 0.85; width: calc(100% - var(--i) * 6%); }
+    .teach-foot :global(.bit) { --bit: 60px; width: 60px; height: 60px; }
+    .come { font-size: 17px; }
+  }
 </style>
 
 <script>
