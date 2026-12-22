@@ -37,11 +37,23 @@ export const EXPERTISE_TILE = {
 } as const;
 
 /** Bento "at a glance" (SPEC §0e.6). */
-export const ROLES = ["software engineer", "educator", "mentor", "freelancer"] as const;
+export const ROLES = ["software engineer", "educator", "freelancer"] as const;
 export const POSITIONING = "I love automating things and building with AI. I also help people understand programming from the basics, right down to what happens behind the scenes.";
 export const CURRENTLY = { company: "SolarWinds", line: "Software engineer · AI agents & automation" } as const;
 export const TEACHING_TILE = { stat: "50+", line: "students in several countries, since 2023", phone: "Check out my platform for making programming simple" } as const;
 
+/** The closing "Learn with me" section (§0n.10). Teaching only. */
+export const LEARN = {
+  eyebrow: "learn with me",
+  title: "Want to understand how it all works?",
+  lead: "I teach programming and AI from the basics, one-on-one or in small groups.",
+  cards: [
+    { icon: "code", title: "Programming from the basics", text: "Python, C++, Java and DSA, starting from something you already know, until it makes sense." },
+    { icon: "bot", title: "How AI really works", text: "What happens inside tools like ChatGPT, and how AI agents get things done, in plain English." },
+    { icon: "zap", title: "Automating your own work", text: "Learn to write small scripts that take over the reports and copy-paste jobs in your week." },
+  ],
+  note: "I usually reply within a day or two.",
+} as const;
 
 /**
  * Screen 2 "Work" (§0f.9): experience first, newest first, then projects.

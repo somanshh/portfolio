@@ -49,7 +49,8 @@ Platform (`platform/`):
 - **Roadmap topics** (including "coming soon" ones): `src/config/roadmap.ts`.
 - **Social links, contact email, navigation, feature switches:** `src/config/site.ts`.
 - **Legal pages:** `src/pages/privacy.mdx`, `terms.mdx`, `refund-policy.mdx`.
-- **The mascot "Bit":** `src/components/Mascot.astro`.
+- **The mascot "Bit":** `src/components/Mascot.astro`. What he says when clicked: `src/scripts/bit.ts`.
+- **"Spot it in the wild" rows** (end of each explainer): every row needs its own `icon: "..."`. The names are listed in `src/components/ui/icons.ts`; the build stops with a clear message if one is missing.
 - **Glossary words** (the dotted-underline tooltips): `src/content/glossary/` (one `.yaml` per word). See "How to add a glossary word" below.
 
 ### How to add a glossary word
@@ -69,6 +70,8 @@ Platform (`platform/`):
 
 Portfolio (`portfolio/`):
 - **All text** (experience and projects in `WORK`, the Expertise and Education tiles, the intro line): `src/config/facts.ts`. Experience entries show in the timeline (`src/components/Experience.astro`); projects show in the Projects deck (`src/components/Work.astro`).
+- **"Learn with me"** (the last section): `LEARN` in `src/config/facts.ts`.
+- **The platform pictures on the first project card:** run `node scripts/platform-shots.mjs`; it takes new ones from the live platform.
 - **Email, links and profiles:** `src/config/site.ts`.
 - **Résumé:** the PDF is the owner's own file. Replace `public/somansh-resume.pdf` with his new PDF (same name). Nothing regenerates it (§0l).
 

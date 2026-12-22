@@ -11,7 +11,7 @@ export const SITE = {
   /** §0h: the owner chose this address for the portfolio only (the platform keeps learn@). */
   email: "somanshsachu@gmail.com",
   /** The platform (SPEC §6.2b). The saffron accent appears only on links to it. */
-  platform: { name: "The Basics of Programming", url: "https://thebasicsofprogramming.com" },
+  platform: { name: "The Basics of Programming", url: "https://thebasicsofprogramming.com", demoUrl: "https://thebasicsofprogramming.com/mentorship/book/free-demo" },
   resumePdf: "/somansh-resume.pdf",
 } as const;
 

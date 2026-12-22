@@ -19,7 +19,7 @@
   color-scheme: light;
 }
 [data-theme="dark"] {
-  --bg: #16171a; --surface: #1e1f23; --elevated: #26272c; --border: #33353c; --border-strong: #6f727c;
+  --bg: #121316; --surface: #1a1b1f; --elevated: #232429; --border: #2f3138; --border-strong: #6f727c;
   --text: #e8e6e1; --muted: #a9a69f; --faint: #9a978f;
   --accent: #a9b1ff; --accent-soft: rgba(169, 177, 255, 0.12);
   --saffron-text: #fbbf24; --saffron-soft: rgba(245, 158, 11, 0.14);

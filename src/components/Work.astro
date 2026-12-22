@@ -1,6 +1,6 @@
 ---
 // Projects (§0m): phones (< 720 px) keep the stacked §0l cards. From 720 px: medium cards, picture (16:10, slightly over
-// half the width: one TBOP screenshot, or an illustration for work that can't be shown) beside the text.
+// half the width: TBOP screenshots, or an illustration for work that can't be shown) beside the text.
 // Motion: at most a gentle slide-in as a card enters the viewport. Nothing pinned, nothing tied to the scroll.
 import { Picture } from "astro:assets";
 import AgentArt from "./AgentArt.astro";
@@ -9,8 +9,19 @@ import Monogram from "./Monogram.astro";
 import { WORK } from "~/config/facts";
 import homeLight from "~/assets/work/home-light.png";
 import homeDark from "~/assets/work/home-dark.png";
+import layersLight from "~/assets/work/layers-light.png";
+import layersDark from "~/assets/work/layers-dark.png";
+import mapLight from "~/assets/work/map-light.png";
+import mapDark from "~/assets/work/map-dark.png";
 const projects = WORK.filter((w) => w.kind === "Project");
-const shot = { light: homeLight, dark: homeDark, alt: "The Basics of Programming home page: a button you can peel into seven layers, from what you see down to 0s and 1s.", sizes: "(min-width: 1100px) 500px, (min-width: 720px) 48vw, 92vw", widths: [560, 1120, 1440] };
+// §0n.9: one large picture with two smaller ones below it from 720 px up; phones show only the first.
+// To refresh them: node scripts/platform-shots.mjs (they are pictures of the live platform).
+const small = { sizes: "(min-width: 1100px) 262px, 25vw", widths: [320, 560, 840] };
+const shots = [
+  { light: homeLight, dark: homeDark, alt: "The Basics of Programming home page: “Everything in tech is layers on top of 0s and 1s”, next to a card that takes one button click apart.", sizes: "(min-width: 1100px) 536px, (min-width: 720px) 50vw, 92vw", widths: [560, 1120, 1440] },
+  { light: layersLight, dark: layersDark, alt: "Diagram of the seven layers under one click, from the screen down to the database, with the browser layer lit up.", ...small },
+  { light: mapLight, dark: mapDark, alt: "Diagram of how AI places words on a map of meaning: France sits near Italy and Paris, far from cat and dog.", ...small },
+];
 ---
 <section class="block work" aria-labelledby="work-h">
   <div class="container">
@@ -20,10 +31,12 @@ const shot = { light: homeLight, dark: homeDark, alt: "The Basics of Programming
         <li class:list={["project", `k-${w.id}`]} id={`work-${w.id}`} data-project data-reveal>
           <div class:list={["visual", w.id === "tbop" ? "shots" : "art"]}>
             {w.id === "tbop" ? (
-              <figure class="shot">
-                <Picture class="t-light" src={shot.light} alt={shot.alt} widths={shot.widths} sizes={shot.sizes} formats={["avif", "webp"]} loading="lazy" decoding="async" />
-                <Picture class="t-dark" src={shot.dark} alt="" widths={shot.widths} sizes={shot.sizes} formats={["avif", "webp"]} loading="lazy" decoding="async" />
-              </figure>
+              shots.map((shot, i) => (
+                <figure class:list={["shot", i > 0 && "shot-extra"]}>
+                  <Picture class="t-light" src={shot.light} alt={shot.alt} widths={shot.widths} sizes={shot.sizes} formats={["avif", "webp"]} loading="lazy" decoding="async" />
+                  <Picture class="t-dark" src={shot.dark} alt={shot.alt} widths={shot.widths} sizes={shot.sizes} formats={["avif", "webp"]} loading="lazy" decoding="async" />
+                </figure>
+              ))
             ) : w.id === "agent" ? <AgentArt /> : <PawsArt />}
           </div>
           <div class="text">
@@ -60,7 +73,15 @@ const shot = { light: homeLight, dark: homeDark, alt: "The Basics of Programming
   /* Both theme variants sit on top of each other; the inactive one's <img> is hidden. */
   .shot :global(picture) { position: absolute; inset: 0; }
   .shot :global(img) { width: 100%; height: 100%; display: block; }
-  .shot :global(img) { object-fit: cover; object-position: top left; transition: transform .3s ease-out; }
+  .shot :global(img) { object-fit: cover; object-position: top center; transition: transform .3s ease-out; }
+  /* §0n.9: the TBOP card is a little bigger, with three pictures. */
+  .shot-extra { display: none; }
+  @media (min-width: 720px) {
+    .project.k-tbop { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+    .k-tbop .visual.shots { aspect-ratio: auto; height: auto; border: 0; background: none; border-radius: 0; overflow: visible; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .k-tbop .shot { grid-column: 1 / -1; height: auto; aspect-ratio: 16 / 9.4; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .k-tbop .shot-extra { display: block; grid-column: auto; aspect-ratio: 16 / 10; }
+  }
   .k-tbop:hover .shot :global(img) { transform: scale(1.03); }
   :global([data-theme="dark"]) .shot :global(.t-light), :global([data-theme="light"]) .shot :global(.t-dark) { display: none; }
   .art { display: grid; place-items: center; }

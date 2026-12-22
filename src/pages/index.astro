@@ -4,8 +4,8 @@ import Header from "~/components/Header.astro";
 import Bento from "~/components/Bento.astro";
 import Experience from "~/components/Experience.astro";
 import Work from "~/components/Work.astro";
+import LearnWithMe from "~/components/LearnWithMe.astro";
 import Footer from "~/components/Footer.astro";
-import { SITE } from "~/config/site";
 ---
 <Base>
   <Header />
@@ -13,19 +13,7 @@ import { SITE } from "~/config/site";
     <Bento />
     <Experience />
     <Work />
-
-    <section class="block" aria-labelledby="contact">
-      <div class="container end">
-        <p class="eyebrow">contact</p>
-        <h2 id="contact" class="end-h">Building something, or want to learn? <a class="link" href={`mailto:${SITE.email}`}>Write to me</a>.</h2>
-        <p class="muted">{SITE.email} · I usually reply within a day or two.</p>
-      </div>
-    </section>
+    <LearnWithMe />
   </main>
   <Footer />
 </Base>
-<style>
-  .end { display: grid; gap: 14px; }
-  .end-h { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); line-height: 1.08; letter-spacing: -0.01em; max-width: 22ch; }
-  .end-h .link { text-decoration-thickness: 2px; text-underline-offset: 6px; }
-</style>

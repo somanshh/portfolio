@@ -26,7 +26,7 @@ const options = [
 <script>
   import { THEME_STORAGE_KEY, parsePref, resolveTheme, type ThemePref } from "~/lib/theme";
   const root = document.documentElement;
-  const COLORS = { light: "#f4f3ef", dark: "#16171a" } as const;
+  const COLORS = { light: "#f4f3ef", dark: "#121316" } as const;
   const current = (): ThemePref => { try { return parsePref(localStorage.getItem(THEME_STORAGE_KEY)); } catch { return "auto"; } };
   function apply(pref: ThemePref = current()) {
     const theme = resolveTheme(pref);
