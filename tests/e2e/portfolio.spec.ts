@@ -415,3 +415,15 @@ test.describe("§0f.9 portfolio", () => {
     await ctx.close();
   });
 });
+
+test("§0o.2: Bit's hand is in front of the body and reaches past it while waving on hover", async ({ page }, info) => {
+  test.skip(info.project.name.includes("mobile"), "hover is for pointers");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.locator(".teach").hover();
+  // The arm eases up over 0.3 s, so wait for it to settle.
+  await expect.poll(() => page.locator("[data-bit]").evaluate((root) => {
+    const hand = root.querySelector(".bit-arm-r .bit-hand")!, skin = root.querySelector(".bit-skin")!;
+    return { front: !!(skin.compareDocumentPosition(hand) & Node.DOCUMENT_POSITION_FOLLOWING), past: hand.getBoundingClientRect().right - skin.getBoundingClientRect().right > 1, up: hand.getBoundingClientRect().top < skin.getBoundingClientRect().top + skin.getBoundingClientRect().height / 2 };
+  })).toEqual({ front: true, past: true, up: true });
+});
