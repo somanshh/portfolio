@@ -269,10 +269,8 @@ test.describe("§0f.9 portfolio", () => {
     await expect(cards.nth(1)).toContainText("2025");
     await expect(cards.nth(1)).not.toContainText("2026");
     await expect(cards.nth(1).locator(".agent-art")).toBeVisible();
-    // PAWS-FOR-U: the drawing on phones, the real site from 720 px.
     const desk = info.project.name === "desktop";
-    await expect(cards.nth(2).locator(".paws-art")).toBeVisible({ visible: !desk });
-    await expect(cards.nth(2).locator(".window")).toBeVisible({ visible: desk });
+    for (const i of [0, 2]) await expect(cards.nth(i).locator(".window")).toBeVisible(); // the real sites, on every screen
     await expect(cards.nth(2).locator("a.title-link")).toHaveAttribute("href", "https://paws-for-u.vercel.app/");
     expect(await cards.nth(0).locator(".title").evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Fraunces/);
     // The feature card comes first and nothing is sticky. Phones: one below the other.
@@ -326,13 +324,16 @@ test.describe("§0f.9 portfolio", () => {
     await expect(sec.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/in/somanshh");
   });
 
-  test("phones (§0m): project cards keep the stacked layout; the first is 546 px tall with a one-line title", async ({ page }, info) => {
+  test("phones: stacked cards with pictures large enough to read, a one-line title and a clear link", async ({ page }, info) => {
     test.skip(info.project.name !== "mobile");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     const first = page.locator("[data-project]").first();
-    expect(Math.round((await first.boundingBox())!.height)).toBe(546);
-    await expect(first.locator(".bar")).toBeHidden(); // phones: the picture alone, no browser frame
+    expect((await first.boundingBox())!.height).toBeLessThan(640);
+    // The laptop screenshot is zoomed in, not shrunk to the card's width, and never makes the page scroll sideways.
+    expect((await first.locator(".shot img:visible").boundingBox())!.width).toBeGreaterThanOrEqual(600);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await expect(first.locator(".visit")).toBeVisible();
     const title = first.locator(".title");
     const [h, lh] = await title.evaluate((e) => [e.getBoundingClientRect().height, parseFloat(getComputedStyle(e).lineHeight)]);
     expect(Math.round(h / lh)).toBe(1);

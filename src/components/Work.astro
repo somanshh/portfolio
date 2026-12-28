@@ -1,10 +1,10 @@
 ---
-// Projects. Phones (< 720 px): stacked cards, picture above text. From 720 px: TBOP is the feature card (text beside a
-// large browser window that runs off the card's edge); the other two share the row below, picture on top, same height.
+// Projects: one card style everywhere, a browser window (or the agent's drawing) above the text. Phones: stacked, with the
+// pictures zoomed in so their headlines can be read. From 720 px: TBOP is the feature card, text beside a large window
+// that runs off the card's edge; the other two share the row below at the same height.
 // Motion: at most a gentle slide-in as a card enters the viewport. Nothing pinned, nothing tied to the scroll.
 import { Picture } from "astro:assets";
 import AgentArt from "./AgentArt.astro";
-import PawsArt from "./PawsArt.astro";
 import Monogram from "./Monogram.astro";
 import { WORK } from "~/config/facts";
 import homeLight from "~/assets/work/home-light.png";
@@ -12,7 +12,7 @@ import homeDark from "~/assets/work/home-dark.png";
 import paws from "~/assets/work/paws.png";
 const projects = WORK.filter((w) => w.kind === "Project");
 // To refresh the pictures: node scripts/platform-shots.mjs and node scripts/paws-shot.mjs (both are the live sites).
-const home = { alt: "The Basics of Programming home page: “Everything in tech is layers on top of 0s and 1s”, next to a card that takes one button click apart.", sizes: "(min-width: 1100px) 580px, (min-width: 720px) 55vw, 92vw", widths: [560, 1120, 1440] };
+const home = { alt: "The Basics of Programming home page: “Everything in tech is layers on top of 0s and 1s”, next to a card that takes one button click apart.", sizes: "(min-width: 1100px) 580px, (min-width: 720px) 55vw, 640px", widths: [560, 1120, 1440] };
 ---
 <section class="block work" aria-labelledby="work-h">
   <div class="container">
@@ -32,13 +32,10 @@ const home = { alt: "The Basics of Programming home page: “Everything in tech 
             )}
             {w.id === "agent" && <AgentArt />}
             {w.id === "paws" && (
-              <>
-                <PawsArt />
                 <div class="window">
                   <p class="bar mono" aria-hidden="true"><i></i><i></i><i></i><span>paws-for-u.vercel.app</span></p>
-                  <Picture src={paws} alt="The PAWS-FOR-U home page: “Your Pets Are Our Priority”, with an “Adopt a Pet” button." widths={[480, 960, 1440]} sizes="(min-width: 1100px) 460px, 44vw" formats={["avif", "webp"]} loading="lazy" decoding="async" />
+                  <Picture src={paws} alt="The PAWS-FOR-U home page: “Your Pets Are Our Priority”, with an “Adopt a Pet” button." widths={[480, 960, 1440]} sizes="(min-width: 1100px) 460px, (min-width: 720px) 44vw, 400px" formats={["avif", "webp"]} loading="lazy" decoding="async" />
                 </div>
-              </>
             )}
           </div>
           <div class="text">
@@ -60,24 +57,38 @@ const home = { alt: "The Basics of Programming home page: “Everything in tech 
 
 <style>
   .projects { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
-  /* The subtle accent-glow border: a faint accent gradient in the border, a soft glow on hover. */
-  .project { position: relative; display: grid; gap: 18px; padding: 16px; overflow: hidden; border-radius: 22px; color: var(--text); scroll-margin-top: 92px;
-    background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(140deg, color-mix(in srgb, var(--accent) 55%, var(--border)), var(--border) 38%, var(--border) 70%, color-mix(in srgb, var(--accent) 35%, var(--border))) border-box;
-    border: 1px solid transparent; box-shadow: 0 30px 60px -48px color-mix(in srgb, var(--accent) 60%, transparent); transition: box-shadow .25s ease-out; }
-  .project:hover { box-shadow: 0 0 0 5px var(--accent-soft), 0 30px 60px -44px color-mix(in srgb, var(--accent) 70%, transparent); }
-  .k-tbop { background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(140deg, color-mix(in srgb, var(--saffron) 70%, var(--border)), var(--border) 38%, var(--border) 70%, color-mix(in srgb, var(--accent) 40%, var(--border))) border-box; }
-  .visual { position: relative; overflow: hidden; border-radius: 14px; background: var(--elevated); border: 1px solid var(--border); aspect-ratio: 300 / 190; }
-  .shots { background: radial-gradient(120% 90% at 0% 0%, var(--saffron-soft), transparent 60%), var(--elevated); }
-  .shots .window, .shot { height: 100%; }
+  /* Quiet surfaces, like the tiles at the top of the page. */
+  .project { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; color: var(--text); scroll-margin-top: 92px; background: var(--surface); border: 1px solid var(--border); transition: box-shadow .25s ease-out, border-color .25s ease-out; }
+  .project:hover { border-color: var(--border-strong); box-shadow: 0 24px 48px -36px rgb(0 0 0 / .45); }
+  .k-tbop:hover { border-color: color-mix(in srgb, var(--saffron) 60%, var(--border)); }
+  .visual { position: relative; overflow: hidden; height: 236px; border-bottom: 1px solid var(--border); background: var(--elevated); }
+  .has-window { background: linear-gradient(160deg, var(--saffron-soft), transparent 70%), var(--elevated); }
+  /* The agent's drawing sits on the same soft tint, without its own grid. */
+  .k-agent .visual { height: 218px; background: linear-gradient(160deg, var(--accent-soft), transparent 70%), var(--elevated); }
+  .k-agent :global(.ag-bg) { fill: transparent; }
+  .k-agent :global(.ag-grid) { display: none; }
+  .art :global(.agent-art) { width: 100%; height: 100%; display: block; }
+  /* A browser window standing on the picture's bottom edge. */
+  .window { position: absolute; inset: 22px 18px 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--surface); box-shadow: 0 24px 48px -24px rgb(0 0 0 / .35); transition: transform .3s ease-out; }
+  .k-tbop .window { inset: 22px 0 0 20px; border-right: 0; border-radius: 12px 0 0 0; }
+  .project:hover .window { transform: translateY(-4px); }
+  .bar { display: flex; flex: none; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--elevated); font-size: 11.5px; color: var(--muted); }
+  .bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); opacity: .45; }
+  .bar span { margin-left: 8px; }
   .shot { position: relative; margin: 0; }
+  .shot, .art .window :global(picture) { flex: 1; min-height: 0; display: block; }
   /* Both theme variants sit on top of each other; the inactive one's <img> is hidden. */
   .shot :global(picture) { position: absolute; inset: 0; }
   .window :global(img) { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
   :global([data-theme="dark"]) .shot :global(.t-light), :global([data-theme="light"]) .shot :global(.t-dark) { display: none; }
-  .art { display: grid; place-items: center; }
-  .art :global(.agent-art), .art :global(.paws-art) { width: 100%; height: 100%; display: block; }
-  .bar, .visit, .art .window { display: none; }
-  .text { display: grid; align-content: center; gap: 8px; padding: 4px 4px 6px; max-width: var(--measure); }
+  /* Phones: a laptop page shrunk to a phone can't be read, so the window shows its top left part, larger. */
+  @media (max-width: 719.98px) {
+    .window :global(img) { max-width: none; height: auto; }
+    .k-tbop .window :global(img) { width: 640px; margin-left: -46px; }
+    .k-paws .visual { height: 218px; }
+    .k-paws .window :global(img) { width: 400px; }
+  }
+  .text { display: grid; align-content: start; gap: 9px; padding: 20px 20px 22px; }
   .kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
   .kicker .dates { color: var(--faint); }
   .title { font-family: var(--display); font-weight: 600; font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.2; }
@@ -87,46 +98,26 @@ const home = { alt: "The Basics of Programming home page: “Everything in tech 
   .title-link:focus-visible { outline: none; }
   .project:has(.title-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
   .arrow { color: var(--saffron-text); font-family: var(--sans); font-size: .6em; vertical-align: .25em; }
-  .k-tbop .arrow { color: var(--saffron-text); }
+  .k-tbop .title .arrow { display: none; } /* it has its own "Visit the platform" line */
+  .visit { margin-top: 6px; font-weight: 600; font-size: 16px; color: var(--saffron-text); }
+  .visit span { display: inline-block; transition: transform .2s ease-out; }
+  .k-tbop:hover .visit span { transform: translate(2px, -2px); }
   .body { color: var(--muted); font-size: 16px; line-height: 1.6; }
   .tags { list-style: none; padding: 0; margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
 
-  /* From 720 px: one feature card, then two equal cards. Quiet surfaces, like the tiles at the top of the page. */
+  /* From 720 px: one feature card, then two equal cards. */
   @media (min-width: 720px) {
-    .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-    .project { display: flex; flex-direction: column; gap: 0; padding: 0; background: var(--surface); border-color: var(--border); box-shadow: none; }
-    .project:hover { border-color: var(--border-strong); box-shadow: 0 24px 48px -36px rgb(0 0 0 / .45); }
-    .visual { border: 0; border-radius: 0; aspect-ratio: auto; height: 252px; border-bottom: 1px solid var(--border); }
-    .text { flex: 1; align-content: start; grid-template-rows: auto auto 1fr auto; gap: 10px; padding: 24px 26px 26px; max-width: none; }
+    .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .visual, .k-agent .visual { height: 252px; }
+    .window { inset: 28px 24px 0; }
+    .text { flex: 1; grid-template-rows: auto auto 1fr auto; gap: 10px; padding: 24px 26px 26px; }
     .title { font-size: 1.6rem; line-height: 1.15; }
-    .body { line-height: 1.6; }
     .tags { margin-top: 8px; }
-
     .k-tbop { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-    .k-tbop:hover { border-color: color-mix(in srgb, var(--saffron) 60%, var(--border)); }
     .k-tbop .text { order: -1; align-content: center; grid-template-rows: none; gap: 14px; padding: 36px 12px 36px 36px; }
     .k-tbop .title { font-size: clamp(1.7rem, 1rem + 1.7vw, 2.25rem); line-height: 1.1; text-wrap: balance; }
-    .k-tbop .title .arrow { display: none; }
     .k-tbop .visual { height: auto; min-height: 408px; border-bottom: 0; background: none; }
-    .visit { display: block; margin-top: 6px; font-weight: 600; font-size: 16px; color: var(--saffron-text); }
-    .visit span { display: inline-block; transition: transform .2s ease-out; }
-    .k-tbop:hover .visit span { transform: translate(2px, -2px); }
-
-    /* A browser window standing on the card's bottom edge. */
-    .has-window { background: linear-gradient(160deg, var(--saffron-soft), transparent 70%), var(--elevated); }
-    .has-window :global(.paws-art) { display: none; }
-    /* The agent's drawing sits on the same soft tint, without its own grid. */
-    .k-agent .visual { background: linear-gradient(160deg, var(--accent-soft), transparent 70%), var(--elevated); }
-    .k-agent :global(.ag-bg) { fill: transparent; }
-    .k-agent :global(.ag-grid) { display: none; }
-    .visual .window { position: absolute; display: flex; flex-direction: column; inset: 28px 24px 0; height: auto; overflow: hidden; border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--surface); box-shadow: 0 24px 48px -24px rgb(0 0 0 / .35); transition: transform .3s ease-out; }
-    .k-tbop .visual .window { inset: 36px 0 0 32px; border-right: 0; border-radius: 14px 0 0 0; }
-    .window .shot, .art .window :global(picture) { flex: 1; min-height: 0; }
-    .art .window :global(picture) { display: block; }
-    .bar { display: flex; flex: none; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--elevated); font-size: 11.5px; color: var(--muted); }
-    .bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); opacity: .45; }
-    .bar span { margin-left: 8px; }
-    .project:hover .window { transform: translateY(-4px); }
+    .k-tbop .window { inset: 36px 0 0 32px; border-radius: 14px 0 0 0; }
   }
   @media (min-width: 720px) and (max-width: 1023px) { .window :global(img) { object-position: left top; } .k-tbop .text { padding: 28px 8px 28px 28px; } }
   /* Gentle slide-in (transform only, so text contrast holds on every frame). JS adds .pre only when motion is allowed. */
