@@ -3,7 +3,7 @@
 import ProfileIcon from "./ProfileIcon.astro";
 import Mascot from "./Mascot.astro";
 import { SITE, visibleProfiles } from "~/config/site";
-import { CURRENTLY, EDUCATION, EXPERTISE_TILE, POSITIONING, ROLES, TEACHING_TILE } from "~/config/facts";
+import { CURRENTLY, EDUCATION, EXPERTISE_TILE, POSITIONING, ROLES, TEACHING_TILE, articleFor } from "~/config/facts";
 const profiles = visibleProfiles();
 ---
 <section class="bento-wrap" aria-label="At a glance">
@@ -19,7 +19,7 @@ const profiles = visibleProfiles();
       </div>
       <p class="iam">
         <span class="sr-only">I'm a {ROLES.slice(0, -1).join(", ")} and {ROLES.at(-1)}.</span>
-        <span aria-hidden="true">I'm a <span class="role-slot"><span class="role" data-role>{ROLES[0]}</span></span></span>
+        <span aria-hidden="true">I'm <span class="role-slot"><span class="role" data-role><span class="art">{articleFor(ROLES[0])}</span> {ROLES[0]}</span></span></span>
       </p>
       <p class="pos">{POSITIONING}</p>
     </article>
@@ -141,8 +141,10 @@ const profiles = visibleProfiles();
   .who-name { font: inherit; font-weight: 700; margin: 0; letter-spacing: normal; }
   .iam { margin-top: auto; padding-top: 12px; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem); letter-spacing: -0.02em; font-weight: 550; line-height: 1.2; }
   /* §0m: room for the descender of "g"; the negative margins keep "I'm a" and the role on one baseline. */
-  .role-slot { display: inline-block; overflow: hidden; height: auto; line-height: 1.2; vertical-align: bottom; padding: 0.1em 0.12em 0.3em 0; margin: -0.1em 0 -0.41em; }
+  .role-slot { position: relative; top: -0.035em; display: inline-block; overflow: hidden; height: auto; line-height: 1.2; vertical-align: bottom; padding: 0.1em 0.12em 0.3em 0; margin: -0.1em 0 -0.41em; }
   .role { display: inline-block; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.12em; color: var(--accent); transition: transform .35s ease-out; }
+  /* "a" or "an" travels with the word it belongs to, set like the "I'm" beside it. */
+  .role :global(.art) { font-family: var(--sans); font-style: normal; font-weight: 550; font-size: .893em; line-height: 0; color: var(--text); }
   /* Slide only (the slot clips it): no opacity, so contrast holds on every frame. */
   .role.out { transform: translateY(-140%); }
   .role.in { transform: translateY(140%); transition: none; }
@@ -239,7 +241,7 @@ const profiles = visibleProfiles();
 </style>
 
 <script>
-  import { ROLES } from "~/config/facts";
+  import { ROLES, articleFor } from "~/config/facts";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Rotating role word (static under reduced motion; the full sentence is in sr-only text).
@@ -251,7 +253,10 @@ const profiles = visibleProfiles();
       i = (i + 1) % ROLES.length;
       role.classList.add("out");
       setTimeout(() => {
-        role.textContent = ROLES[i]!;
+        const art = document.createElement("span");
+        art.className = "art";
+        art.textContent = articleFor(ROLES[i]!);
+        role.replaceChildren(art, ` ${ROLES[i]}`);
         role.classList.remove("out"); role.classList.add("in");
         requestAnimationFrame(() => requestAnimationFrame(() => role.classList.remove("in")));
       }, 350);

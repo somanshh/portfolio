@@ -1,6 +1,6 @@
 ---
-// Projects (§0m): phones (< 720 px) keep the stacked §0l cards. From 720 px: medium cards, picture (16:10, slightly over
-// half the width: TBOP screenshots, or an illustration for work that can't be shown) beside the text.
+// Projects. Phones (< 720 px): stacked cards, picture above text. From 720 px: TBOP is the feature card (text beside a
+// large browser window that runs off the card's edge); the other two share the row below, picture on top, same height.
 // Motion: at most a gentle slide-in as a card enters the viewport. Nothing pinned, nothing tied to the scroll.
 import { Picture } from "astro:assets";
 import AgentArt from "./AgentArt.astro";
@@ -9,19 +9,10 @@ import Monogram from "./Monogram.astro";
 import { WORK } from "~/config/facts";
 import homeLight from "~/assets/work/home-light.png";
 import homeDark from "~/assets/work/home-dark.png";
-import layersLight from "~/assets/work/layers-light.png";
-import layersDark from "~/assets/work/layers-dark.png";
-import mapLight from "~/assets/work/map-light.png";
-import mapDark from "~/assets/work/map-dark.png";
+import paws from "~/assets/work/paws.png";
 const projects = WORK.filter((w) => w.kind === "Project");
-// §0n.9: one large picture with two smaller ones below it from 720 px up; phones show only the first.
-// To refresh them: node scripts/platform-shots.mjs (they are pictures of the live platform).
-const small = { sizes: "(min-width: 1100px) 262px, 25vw", widths: [320, 560, 840] };
-const shots = [
-  { light: homeLight, dark: homeDark, alt: "The Basics of Programming home page: “Everything in tech is layers on top of 0s and 1s”, next to a card that takes one button click apart.", sizes: "(min-width: 1100px) 536px, (min-width: 720px) 50vw, 92vw", widths: [560, 1120, 1440] },
-  { light: layersLight, dark: layersDark, alt: "Diagram of the seven layers under one click, from the screen down to the database, with the browser layer lit up.", ...small },
-  { light: mapLight, dark: mapDark, alt: "Diagram of how AI places words on a map of meaning: France sits near Italy and Paris, far from cat and dog.", ...small },
-];
+// To refresh the pictures: node scripts/platform-shots.mjs and node scripts/paws-shot.mjs (both are the live sites).
+const home = { alt: "The Basics of Programming home page: “Everything in tech is layers on top of 0s and 1s”, next to a card that takes one button click apart.", sizes: "(min-width: 1100px) 580px, (min-width: 720px) 55vw, 92vw", widths: [560, 1120, 1440] };
 ---
 <section class="block work" aria-labelledby="work-h">
   <div class="container">
@@ -29,15 +20,26 @@ const shots = [
     <ul class="projects">
       {projects.map((w) => (
         <li class:list={["project", `k-${w.id}`]} id={`work-${w.id}`} data-project data-reveal>
-          <div class:list={["visual", w.id === "tbop" ? "shots" : "art"]}>
-            {w.id === "tbop" ? (
-              shots.map((shot, i) => (
-                <figure class:list={["shot", i > 0 && "shot-extra"]}>
-                  <Picture class="t-light" src={shot.light} alt={shot.alt} widths={shot.widths} sizes={shot.sizes} formats={["avif", "webp"]} loading="lazy" decoding="async" />
-                  <Picture class="t-dark" src={shot.dark} alt={shot.alt} widths={shot.widths} sizes={shot.sizes} formats={["avif", "webp"]} loading="lazy" decoding="async" />
+          <div class:list={["visual", w.id === "tbop" ? "shots" : "art", w.id !== "agent" && "has-window"]}>
+            {w.id === "tbop" && (
+              <div class="window">
+                <p class="bar mono" aria-hidden="true"><i></i><i></i><i></i><span>thebasicsofprogramming.com</span></p>
+                <figure class="shot">
+                  <Picture class="t-light" src={homeLight} {...home} formats={["avif", "webp"]} loading="lazy" decoding="async" />
+                  <Picture class="t-dark" src={homeDark} {...home} formats={["avif", "webp"]} loading="lazy" decoding="async" />
                 </figure>
-              ))
-            ) : w.id === "agent" ? <AgentArt /> : <PawsArt />}
+              </div>
+            )}
+            {w.id === "agent" && <AgentArt />}
+            {w.id === "paws" && (
+              <>
+                <PawsArt />
+                <div class="window">
+                  <p class="bar mono" aria-hidden="true"><i></i><i></i><i></i><span>paws-for-u.vercel.app</span></p>
+                  <Picture src={paws} alt="The PAWS-FOR-U home page: “Your Pets Are Our Priority”, with an “Adopt a Pet” button." widths={[480, 960, 1440]} sizes="(min-width: 1100px) 460px, 44vw" formats={["avif", "webp"]} loading="lazy" decoding="async" />
+                </div>
+              </>
+            )}
           </div>
           <div class="text">
             <p class="kicker eyebrow">{w.id === "tbop" && <Monogram size={20} />}<span>{w.role.toLowerCase()}</span><span class="dates" aria-hidden="true">· {w.dates}</span></p>
@@ -48,6 +50,7 @@ const shots = [
             </h3>
             <p class="body">{w.body}</p>
             <ul class="tags" aria-label="Highlights">{w.chips.map((t) => <li class="chip">{t}</li>)}</ul>
+            {w.id === "tbop" && <p class="visit" aria-hidden="true">Visit the platform <span>↗</span></p>}
           </div>
         </li>
       ))}
@@ -57,41 +60,27 @@ const shots = [
 
 <style>
   .projects { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
-  @media (min-width: 720px) { .projects { gap: 24px; } }
   /* The subtle accent-glow border: a faint accent gradient in the border, a soft glow on hover. */
   .project { position: relative; display: grid; gap: 18px; padding: 16px; overflow: hidden; border-radius: 22px; color: var(--text); scroll-margin-top: 92px;
     background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(140deg, color-mix(in srgb, var(--accent) 55%, var(--border)), var(--border) 38%, var(--border) 70%, color-mix(in srgb, var(--accent) 35%, var(--border))) border-box;
     border: 1px solid transparent; box-shadow: 0 30px 60px -48px color-mix(in srgb, var(--accent) 60%, transparent); transition: box-shadow .25s ease-out; }
   .project:hover { box-shadow: 0 0 0 5px var(--accent-soft), 0 30px 60px -44px color-mix(in srgb, var(--accent) 70%, transparent); }
   .k-tbop { background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(140deg, color-mix(in srgb, var(--saffron) 70%, var(--border)), var(--border) 38%, var(--border) 70%, color-mix(in srgb, var(--accent) 40%, var(--border))) border-box; }
-  /* §0m: from 720 px, the picture (slightly over half) beside the text. */
-  @media (min-width: 720px) { .project { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 36px); padding: 20px; align-items: center; } }
   .visual { position: relative; overflow: hidden; border-radius: 14px; background: var(--elevated); border: 1px solid var(--border); aspect-ratio: 300 / 190; }
-  @media (min-width: 720px) { .visual { width: 100%; height: auto; aspect-ratio: 16 / 10; } }
   .shots { background: radial-gradient(120% 90% at 0% 0%, var(--saffron-soft), transparent 60%), var(--elevated); }
-  .shot { position: relative; margin: 0; height: 100%; }
+  .shots .window, .shot { height: 100%; }
+  .shot { position: relative; margin: 0; }
   /* Both theme variants sit on top of each other; the inactive one's <img> is hidden. */
   .shot :global(picture) { position: absolute; inset: 0; }
-  .shot :global(img) { width: 100%; height: 100%; display: block; }
-  .shot :global(img) { object-fit: cover; object-position: top center; transition: transform .3s ease-out; }
-  /* §0n.9: the TBOP card is a little bigger, with three pictures. */
-  .shot-extra { display: none; }
-  @media (min-width: 720px) {
-    .project.k-tbop { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-    .k-tbop .visual.shots { aspect-ratio: auto; height: auto; border: 0; background: none; border-radius: 0; overflow: visible; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .k-tbop .shot { grid-column: 1 / -1; height: auto; aspect-ratio: 16 / 9.4; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-    .k-tbop .shot-extra { display: block; grid-column: auto; aspect-ratio: 16 / 10; }
-  }
-  .k-tbop:hover .shot :global(img) { transform: scale(1.03); }
+  .window :global(img) { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top center; }
   :global([data-theme="dark"]) .shot :global(.t-light), :global([data-theme="light"]) .shot :global(.t-dark) { display: none; }
   .art { display: grid; place-items: center; }
   .art :global(.agent-art), .art :global(.paws-art) { width: 100%; height: 100%; display: block; }
+  .bar, .visit, .art .window { display: none; }
   .text { display: grid; align-content: center; gap: 8px; padding: 4px 4px 6px; max-width: var(--measure); }
-  @media (min-width: 720px) { .text { gap: 12px; padding: 0 12px 0 0; } }
   .kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
   .kicker .dates { color: var(--faint); }
   .title { font-family: var(--display); font-weight: 600; font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.2; }
-  @media (min-width: 720px) { .title { font-size: clamp(1.5rem, 1rem + 1.2vw, 1.95rem); line-height: 1.12; } }
   .title-link { color: var(--text); text-decoration: none; }
   .title-link:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
   .title-link::after { content: ""; position: absolute; inset: 0; z-index: 1; } /* the whole card is the link's hit area */
@@ -101,10 +90,49 @@ const shots = [
   .k-tbop .arrow { color: var(--saffron-text); }
   .body { color: var(--muted); font-size: 16px; line-height: 1.6; }
   .tags { list-style: none; padding: 0; margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* From 720 px: one feature card, then two equal cards. Quiet surfaces, like the tiles at the top of the page. */
+  @media (min-width: 720px) {
+    .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .project { display: flex; flex-direction: column; gap: 0; padding: 0; background: var(--surface); border-color: var(--border); box-shadow: none; }
+    .project:hover { border-color: var(--border-strong); box-shadow: 0 24px 48px -36px rgb(0 0 0 / .45); }
+    .visual { border: 0; border-radius: 0; aspect-ratio: auto; height: 252px; border-bottom: 1px solid var(--border); }
+    .text { flex: 1; align-content: start; grid-template-rows: auto auto 1fr auto; gap: 10px; padding: 24px 26px 26px; max-width: none; }
+    .title { font-size: 1.6rem; line-height: 1.15; }
+    .body { line-height: 1.6; }
+    .tags { margin-top: 8px; }
+
+    .k-tbop { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .k-tbop:hover { border-color: color-mix(in srgb, var(--saffron) 60%, var(--border)); }
+    .k-tbop .text { order: -1; align-content: center; grid-template-rows: none; gap: 14px; padding: 36px 12px 36px 36px; }
+    .k-tbop .title { font-size: clamp(1.7rem, 1rem + 1.7vw, 2.25rem); line-height: 1.1; text-wrap: balance; }
+    .k-tbop .title .arrow { display: none; }
+    .k-tbop .visual { height: auto; min-height: 408px; border-bottom: 0; background: none; }
+    .visit { display: block; margin-top: 6px; font-weight: 600; font-size: 16px; color: var(--saffron-text); }
+    .visit span { display: inline-block; transition: transform .2s ease-out; }
+    .k-tbop:hover .visit span { transform: translate(2px, -2px); }
+
+    /* A browser window standing on the card's bottom edge. */
+    .has-window { background: linear-gradient(160deg, var(--saffron-soft), transparent 70%), var(--elevated); }
+    .has-window :global(.paws-art) { display: none; }
+    /* The agent's drawing sits on the same soft tint, without its own grid. */
+    .k-agent .visual { background: linear-gradient(160deg, var(--accent-soft), transparent 70%), var(--elevated); }
+    .k-agent :global(.ag-bg) { fill: transparent; }
+    .k-agent :global(.ag-grid) { display: none; }
+    .visual .window { position: absolute; display: flex; flex-direction: column; inset: 28px 24px 0; height: auto; overflow: hidden; border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--surface); box-shadow: 0 24px 48px -24px rgb(0 0 0 / .35); transition: transform .3s ease-out; }
+    .k-tbop .visual .window { inset: 36px 0 0 32px; border-right: 0; border-radius: 14px 0 0 0; }
+    .window .shot, .art .window :global(picture) { flex: 1; min-height: 0; }
+    .art .window :global(picture) { display: block; }
+    .bar { display: flex; flex: none; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--elevated); font-size: 11.5px; color: var(--muted); }
+    .bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); opacity: .45; }
+    .bar span { margin-left: 8px; }
+    .project:hover .window { transform: translateY(-4px); }
+  }
+  @media (min-width: 720px) and (max-width: 1023px) { .window :global(img) { object-position: left top; } .k-tbop .text { padding: 28px 8px 28px 28px; } }
   /* Gentle slide-in (transform only, so text contrast holds on every frame). JS adds .pre only when motion is allowed. */
   @media (prefers-reduced-motion: no-preference) {
     .project.pre { transform: translateY(24px); }
-    .project { transition: transform .6s cubic-bezier(.2,.7,.2,1), box-shadow .25s ease-out; }
+    .project { transition: transform .6s cubic-bezier(.2,.7,.2,1), box-shadow .25s ease-out, border-color .25s ease-out; }
   }
 </style>
 

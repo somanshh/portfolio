@@ -38,6 +38,8 @@ export const EXPERTISE_TILE = {
 
 /** Bento "at a glance" (SPEC §0e.6). */
 export const ROLES = ["software engineer", "educator", "freelancer"] as const;
+/** "an educator", "a freelancer". */
+export const articleFor = (word: string) => (/^[aeiou]/i.test(word) ? "an" : "a");
 export const POSITIONING = "I love automating things and building with AI. I also help people understand programming from the basics, right down to what happens behind the scenes.";
 export const CURRENTLY = { company: "SolarWinds", line: "Software engineer · AI agents & automation" } as const;
 export const TEACHING_TILE = { stat: "50+", line: "students in several countries, since 2023", phone: "Check out my platform for making programming simple" } as const;

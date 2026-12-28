@@ -258,50 +258,55 @@ test.describe("§0f.9 portfolio", () => {
     for (let i = 1; i < segs.length; i++) expect(Math.abs(segs[i]!.top - segs[i - 1]!.bottom)).toBeLessThan(1);
   });
 
-  test("projects: three stacked cards, nothing pinned, in the agreed order", async ({ page }) => {
+  test("projects: three cards, nothing pinned, in the agreed order", async ({ page }, info) => {
     await page.goto("/");
     await expect(page.locator("[data-cy]")).toHaveCount(0);
     const cards = page.locator("[data-project]");
     await expect(cards).toHaveCount(3);
     const titles = (await cards.locator(".title").allTextContents()).map((t) => t.replace(/\s+/g, " ").replace(/ ↗.*$/, "").replace(/\s*\(opens.*$/, "").trim());
     expect(titles).toEqual(["The Basics of Programming", "AI Documentation Agent", "PAWS-FOR-U"]);
-    await expect(cards.nth(0).locator(".shot")).toHaveCount(3);
+    await expect(cards.nth(0).locator(".shot")).toHaveCount(1);
     await expect(cards.nth(1)).toContainText("2025");
     await expect(cards.nth(1)).not.toContainText("2026");
     await expect(cards.nth(1).locator(".agent-art")).toBeVisible();
-    await expect(cards.nth(2).locator(".paws-art")).toBeVisible();
+    // PAWS-FOR-U: the drawing on phones, the real site from 720 px.
+    const desk = info.project.name === "desktop";
+    await expect(cards.nth(2).locator(".paws-art")).toBeVisible({ visible: !desk });
+    await expect(cards.nth(2).locator(".window")).toBeVisible({ visible: desk });
     await expect(cards.nth(2).locator("a.title-link")).toHaveAttribute("href", "https://paws-for-u.vercel.app/");
     expect(await cards.nth(0).locator(".title").evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Fraunces/);
-    // Cards stack normally: each one starts below the last, and nothing is sticky.
+    // The feature card comes first and nothing is sticky. Phones: one below the other.
     const tops = await cards.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top + scrollY));
-    expect(tops[1]!).toBeGreaterThan(tops[0]!); expect(tops[2]!).toBeGreaterThan(tops[1]!);
+    expect(tops[1]!).toBeGreaterThan(tops[0]!);
+    if (!desk) expect(tops[2]!).toBeGreaterThan(tops[1]!);
     expect(await page.locator(".work *").evaluateAll((els) => els.filter((e) => getComputedStyle(e).position === "sticky").length)).toBe(0);
     await page.goto("/resume/");
     await expect(page.getByText("PAWS-FOR-U")).toBeVisible();
   });
 
-  test("desktop (§0m): medium cards, a 16:10 picture slightly over half the width beside the text, ~350 px tall (TBOP ~530, three pictures), 24 px apart", async ({ page }, info) => {
+  test("desktop: TBOP is a full-width feature card, text beside a browser window; the other two are equal cards below", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop");
     await page.goto("/");
     const cards = page.locator("[data-project]");
-    const boxes = await cards.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: r.height }; }));
-    for (const [i, b] of boxes.entries()) { const [lo, hi] = i === 0 ? [500, 560] : [320, 380]; expect(b.h, `card ${i}`).toBeGreaterThan(lo!); expect(b.h, `card ${i}`).toBeLessThan(hi!); }
-    for (let i = 1; i < boxes.length; i++) expect(Math.round(boxes[i]!.top - boxes[i - 1]!.bottom)).toBe(24);
-    for (let i = 0; i < 3; i++) {
-      const [v, t] = await Promise.all([cards.nth(i).locator(".visual").boundingBox(), cards.nth(i).locator(".text").boundingBox()]);
-      expect(v!.x).toBeLessThan(t!.x);
-      expect(v!.width).toBeGreaterThan(t!.width);
-      if (i > 0) expect(v!.width / v!.height).toBeCloseTo(1.6, 1);
-    }
-    // §0n.9: one large picture, two smaller ones side by side below it, each described.
-    const shots = cards.nth(0).locator(".shot");
-    const [a, b, c] = await Promise.all([0, 1, 2].map(async (i) => (await shots.nth(i).boundingBox())!));
-    expect(b!.y).toBeGreaterThan(a!.y + a!.height);
-    expect(Math.abs(b!.y - c!.y)).toBeLessThan(1);
-    expect(a!.width).toBeGreaterThan(b!.width * 2);
-    for (const img of await shots.locator("img").all()) expect(((await img.getAttribute("alt")) ?? "").length).toBeGreaterThan(20);
+    const [a, b, c] = await cards.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, top: r.top, bottom: r.bottom, right: r.right, w: r.width, h: r.height }; }));
+    expect(a!.h).toBeGreaterThan(400); expect(a!.h).toBeLessThan(500);
+    expect(Math.abs(b!.top - c!.top)).toBeLessThan(1);
+    expect(Math.abs(b!.h - c!.h)).toBeLessThan(1);
+    expect(Math.abs(b!.w - c!.w)).toBeLessThan(1);
+    expect(Math.round(b!.top - a!.bottom)).toBe(20);
+    expect(Math.abs(b!.x - a!.x)).toBeLessThan(1); expect(Math.abs(c!.right - a!.right)).toBeLessThan(1);
+    const [v, t] = await Promise.all([cards.nth(0).locator(".visual").boundingBox(), cards.nth(0).locator(".text").boundingBox()]);
+    expect(t!.x).toBeLessThan(v!.x);
+    expect(v!.width).toBeGreaterThan(t!.width);
+    for (const img of await page.locator(".work .window img").all()) expect(((await img.getAttribute("alt")) ?? "").length).toBeGreaterThan(20);
     // The TBOP screenshot is sharp on Retina: 560/1120/1440 w candidates.
     expect(await cards.nth(0).locator(".shot source").first().getAttribute("srcset")).toMatch(/560w.*1120w.*1440w/);
+  });
+
+  test("the headline says a or an to match each role", async ({ page }) => {
+    await page.goto("/");
+    const role = page.locator("[data-role]");
+    for (const text of ["a software engineer", "an educator", "a freelancer"]) await expect(role).toHaveText(text, { timeout: 9000 });
   });
 
   test("Learn with me (§0n.10): teaching only, with demo, email and LinkedIn buttons; the header says somansh_", async ({ page }) => {
@@ -327,7 +332,7 @@ test.describe("§0f.9 portfolio", () => {
     await page.goto("/");
     const first = page.locator("[data-project]").first();
     expect(Math.round((await first.boundingBox())!.height)).toBe(546);
-    for (const i of [1, 2]) await expect(first.locator(".shot").nth(i)).toBeHidden(); // §0n.9: one picture on phones
+    await expect(first.locator(".bar")).toBeHidden(); // phones: the picture alone, no browser frame
     const title = first.locator(".title");
     const [h, lh] = await title.evaluate((e) => [e.getBoundingClientRect().height, parseFloat(getComputedStyle(e).lineHeight)]);
     expect(Math.round(h / lh)).toBe(1);
